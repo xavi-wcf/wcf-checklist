@@ -2571,3 +2571,6 @@ CP0-C = CP0-C
 兔人 = Rabbitman
 兰珀 = Rampo
 维卡 = Wicca
+剥落裂夫 昂顿恩高 = Bonolenov Ndongo
+武天老师 年轻的 = Young Master Roshi
+父亲大人 = Father
