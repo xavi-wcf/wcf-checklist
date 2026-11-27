@@ -419,9 +419,11 @@ async function sbFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Re
 
   const method = (init?.method ?? "GET").toUpperCase();
   const isRead = method === "GET" || method === "HEAD";
-  // Only waits for the server to start answering; a blocked connection never does.
+  // Only waits for the server to start answering; a blocked connection never does. Reads give up after 7 s and go through the proxy.
+  // Writes wait longer: they can't be retried safely, and some answer slowly on purpose (asking for a login code waits until the
+  // e-mail has been handed to the mail server), so cutting them at 7 s turned a slow success into an error.
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 7000);
+  const timer = setTimeout(() => ctrl.abort(), isRead ? 7000 : 25000);
   init?.signal?.addEventListener("abort", () => ctrl.abort());
   try {
     const res = await fetch(input, { ...init, signal: ctrl.signal });
@@ -893,6 +895,7 @@ const T = {
   verifyCode:          { es: "Verificar código", en: "Verify code", th: "ยืนยันรหัส", fr: "Vérifier le code", vi: "Xác nhận mã", ja: "コードを確認", zh: "验证代码" },
   verifyingCode:       { es: "Verificando...", en: "Verifying...", th: "กำลังยืนยัน...", fr: "Vérification...", vi: "Đang xác nhận...", ja: "確認中...", zh: "验证中..." },
   invalidCode:         { es: "Código incorrecto o caducado. Inténtalo de nuevo.", en: "Incorrect or expired code. Try again.", th: "รหัสไม่ถูกต้องหรือหมดอายุ ลองใหม่อีกครั้ง", fr: "Code incorrect ou expiré. Réessaie.", vi: "Mã không đúng hoặc đã hết hạn. Vui lòng thử lại.", ja: "コードが正しくないか期限切れです。もう一度お試しください。", zh: "验证码错误或已过期，请重试。" },
+  loginFailedRetry:   { es: "Algo ha fallado. Inténtalo de nuevo en un minuto.", en: "Something went wrong. Please try again in a minute.", th: "เกิดข้อผิดพลาด โปรดลองอีกครั้งในอีกสักครู่", fr: "Un problème est survenu. Réessaie dans une minute.", vi: "Đã xảy ra lỗi. Vui lòng thử lại sau một phút.", ja: "問題が発生しました。1分ほど待ってからもう一度お試しください。", zh: "出了点问题，请一分钟后再试。" },
   backToEmail:         { es: "← Usar otro email", en: "← Use a different email", th: "← ใช้อีเมลอื่น", fr: "← Utiliser un autre email", vi: "← Dùng email khác", ja: "← 別のメールを使う", zh: "← 使用其他邮箱" },
   resendCode:          { es: "Reenviar código", en: "Resend code", th: "ส่งรหัสอีกครั้ง", fr: "Renvoyer le code", vi: "Gửi lại mã", ja: "コードを再送信", zh: "重新发送验证码" },
   altVersionsLabel:    { es: "Otras versiones (opcional)", en: "Other versions (optional)", th: "เวอร์ชันอื่น (ไม่บังคับ)", fr: "Autres versions (facultatif)", vi: "Phiên bản khác (không bắt buộc)", ja: "他のバージョン（任意）", zh: "其他版本（可选）" },
@@ -1218,6 +1221,18 @@ function logClientError(stage: string, message: unknown, userId?: string | null)
   } catch { /* logging must never break the app */ }
 }
 
+// Login problems used to be invisible: the screen said "invalid email" for any failure and nothing was logged. This writes what failed
+// (kind, HTTP status, code, how long it took) to the admin error log. Never the e-mail address: any address in the message is blanked.
+function logAuthError(stage: string, error: unknown, ms: number) {
+  const e = (error ?? {}) as { name?: string; status?: number; code?: string; message?: string };
+  const text = [e.name, e.status, e.code, e.message].filter(x => x !== undefined && x !== "").join(" ").replace(/[^\s@"']+@[^\s@"']+\.[^\s@"']+/g, "[email]");
+  logClientError(stage, `${text} · ${(ms / 1000).toFixed(1)}s`);
+}
+// A mistyped address is the person's own mistake; anything else (no network, limit reached, mail server down) is not.
+const isInvalidEmailError = (error: unknown) => { const c = (error as { code?: string } | null)?.code; return c === "email_address_invalid" || c === "validation_failed"; };
+// A wrong or expired code is also the person's own mistake (the server answers 4xx); network problems, limits and server errors are not.
+const isWrongCodeError = (error: unknown) => { const s = (error as { status?: number } | null)?.status; return s === 400 || s === 401 || s === 403 || s === 422; };
+
 type AuthUser = { id: string; email?: string; name?: string; avatar?: string };
 
 function useAuth() {
@@ -1270,13 +1285,28 @@ function useAuth() {
     if (result.error) googleSignInInFlight.current = false;
     return result;
   };
-  const signInWithEmail = (email: string) => supabase.auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: true }
-  });
-  const verifyEmailCode = (email: string, token: string) => supabase.auth.verifyOtp({
-    email, token, type: "email"
-  });
+  const signInWithEmail = async (email: string) => {
+    const t0 = Date.now();
+    try {
+      const res = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      if (res.error) logAuthError("login_send_code", res.error, Date.now() - t0);
+      return res;
+    } catch (error) {
+      logAuthError("login_send_code", error, Date.now() - t0);
+      return { data: { user: null, session: null }, error };
+    }
+  };
+  const verifyEmailCode = async (email: string, token: string) => {
+    const t0 = Date.now();
+    try {
+      const res = await supabase.auth.verifyOtp({ email, token, type: "email" });
+      if (res.error && !isWrongCodeError(res.error)) logAuthError("login_verify_code", res.error, Date.now() - t0);   // a wrong code is not worth logging
+      return res;
+    } catch (error) {
+      logAuthError("login_verify_code", error, Date.now() - t0);
+      return { data: { user: null, session: null }, error };
+    }
+  };
   const updateName = async (name: string) => {
     const { error } = await supabase.auth.updateUser({ data: { full_name: name } });
     if (!error) setUser(u => u ? { ...u, name } : u);
@@ -6880,13 +6910,13 @@ function EmailCodeLogin({ onSendCode, onVerifyCode, onSuccess, buttonStyle }: {
   const [step, setStep] = useState<"email"|"code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [status, setStatus] = useState<"idle"|"loading"|"error">("idle");
+  const [status, setStatus] = useState<"idle"|"loading"|"error"|"failed">("idle")   // "error" = the person typed something wrong; "failed" = it didn't work;
 
   const handleSendCode = async () => {
     if (!email.includes("@") || !email.includes(".")) { setStatus("error"); return; }
     setStatus("loading");
     const { error } = await onSendCode(email);
-    if (error) { setStatus("error"); return; }
+    if (error) { setStatus(isInvalidEmailError(error) ? "error" : "failed"); return; }
     setStatus("idle");
     setStep("code");
   };
@@ -6895,7 +6925,7 @@ function EmailCodeLogin({ onSendCode, onVerifyCode, onSuccess, buttonStyle }: {
     if (code.trim().length < 6) { setStatus("error"); return; }
     setStatus("loading");
     const { error } = await onVerifyCode(email, code.trim());
-    if (error) { setStatus("error"); return; }
+    if (error) { setStatus(isWrongCodeError(error) ? "error" : "failed"); return; }
     onSuccess();
   };
 
@@ -6911,7 +6941,7 @@ function EmailCodeLogin({ onSendCode, onVerifyCode, onSuccess, buttonStyle }: {
           inputMode="numeric"
           maxLength={6}
           value={code}
-          onChange={e=>{ setCode(e.target.value.replace(/\D/g,"")); if(status==="error") setStatus("idle"); }}
+          onChange={e=>{ setCode(e.target.value.replace(/\D/g,"")); if(status==="error"||status==="failed") setStatus("idle"); }}
           onKeyDown={e=>{ if(e.key==="Enter") handleVerify(); }}
           placeholder={t("codePlaceholder")}
           autoFocus
@@ -6919,6 +6949,9 @@ function EmailCodeLogin({ onSendCode, onVerifyCode, onSuccess, buttonStyle }: {
         />
         {status === "error" && (
           <div style={{fontSize:11,color:"#dc2626",marginBottom:8}}>{t("invalidCode")}</div>
+        )}
+        {status === "failed" && (
+          <div style={{fontSize:11,color:"#dc2626",marginBottom:8}}>{t("loginFailedRetry")}</div>
         )}
         <button onClick={handleVerify} disabled={status==="loading"}
           style={buttonStyle ?? defaultBtnStyle}>
@@ -6943,13 +6976,16 @@ function EmailCodeLogin({ onSendCode, onVerifyCode, onSuccess, buttonStyle }: {
       <input
         type="email"
         value={email}
-        onChange={e=>{ setEmail(e.target.value); if(status==="error") setStatus("idle"); }}
+        onChange={e=>{ setEmail(e.target.value); if(status==="error"||status==="failed") setStatus("idle"); }}
         onKeyDown={e=>{ if(e.key==="Enter") handleSendCode(); }}
         placeholder={t("emailPlaceholder")}
         style={{width:"100%",padding:"11px 12px",borderRadius:10,border:"1px solid var(--border)",background:"var(--bg2)",color:"var(--text)",fontSize:13,marginBottom:8,boxSizing:"border-box"}}
       />
       {status === "error" && (
         <div style={{fontSize:11,color:"#dc2626",marginBottom:8}}>{t("invalidEmail")}</div>
+      )}
+      {status === "failed" && (
+        <div style={{fontSize:11,color:"#dc2626",marginBottom:8}}>{t("loginFailedRetry")}</div>
       )}
       <button onClick={handleSendCode} disabled={status==="loading"}
         style={buttonStyle ?? defaultBtnStyle}>
