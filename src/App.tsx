@@ -6,6 +6,47 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 // ============================================================
 const CHANGELOG: { id: number; date: string; entries: ChangelogText }[] = [
   {
+    id: 17,
+    date: "2026-12-14",
+    entries: {
+      en: [
+        "🗓 New: your collection remembers when you got each figure. Marking a figure now saves today's date, and you can set or change the date yourself (optional) from the figure's details",
+        "↕️ New in My WCF: sort by when you got them (newest or oldest first), shown as a timeline by month. Figures without a date go at the end",
+        "💎 New: rarity. Each figure shows how many collectors own it, with Legendary, Rare, Uncommon and Common tags, and you can sort My WCF by rarity",
+      ],
+      es: [
+        "🗓 Novedad: tu colección recuerda cuándo conseguiste cada figura. Al marcar una figura se guarda la fecha de hoy, y puedes poner o cambiar la fecha tú mismo (opcional) desde el detalle de la figura",
+        "↕️ Novedad en Mis WCF: ordena por cuándo las conseguiste (más recientes o más antiguas primero), mostradas como una línea de tiempo por meses. Las figuras sin fecha van al final",
+        "💎 Novedad: rareza. Cada figura muestra cuántos coleccionistas la tienen, con etiquetas Legendaria, Rara, Poco común y Común, y puedes ordenar Mis WCF por rareza",
+      ],
+      fr: [
+        "🗓 Nouveau : ta collection se souvient de la date d'obtention de chaque figurine. Quand tu en marques une, la date du jour est enregistrée, et tu peux la définir ou la modifier toi-même (facultatif) dans la fiche de la figurine",
+        "↕️ Nouveau dans Mes WCF : trie par date d'obtention (plus récentes ou plus anciennes d'abord), affichées en chronologie par mois. Les figurines sans date sont à la fin",
+        "💎 Nouveau : la rareté. Chaque figurine indique combien de collectionneurs la possèdent, avec les étiquettes Légendaire, Rare, Peu commune et Commune, et tu peux trier Mes WCF par rareté",
+      ],
+      ja: [
+        "🗓 新機能：コレクションに各フィギュアの入手日が記録されるようになりました。チェックすると今日の日付が保存され、フィギュアの詳細から日付を自分で設定・変更もできます（任意）",
+        "↕️ マイWCFに新機能：入手日で並べ替え（新しい順・古い順）。月ごとのタイムラインで表示され、日付のないフィギュアは最後に表示されます",
+        "💎 新機能：レア度。各フィギュアを何人のコレクターが持っているかを表示し、伝説級・レア・やや希少・ありふれた のタグが付きます。マイWCFをレア度で並べ替えることもできます",
+      ],
+      zh: [
+        "🗓 新功能：收藏会记住每个人偶的获得时间。标记人偶时会自动保存当天日期，你也可以在人偶详情中自行设置或修改日期（可选）",
+        "↕️ 「我的WCF」新增：按获得时间排序（最新或最早优先），以按月份的时间线显示。没有日期的人偶排在最后",
+        "💎 新功能：稀有度。每个人偶都会显示有多少收藏家拥有它，并带有传说、稀有、少见、常见标签，你还可以按稀有度对「我的WCF」排序",
+      ],
+      th: [
+        "🗓 ใหม่: คอลเลกชันของคุณจำวันที่ได้ฟิกเกอร์แต่ละตัวไว้ เมื่อทำเครื่องหมายว่ามีแล้ว ระบบจะบันทึกวันที่ของวันนี้ และคุณตั้งหรือแก้ไขวันที่เองได้ (ไม่บังคับ) จากหน้ารายละเอียดของฟิกเกอร์",
+        "↕️ ใหม่ใน WCF ของฉัน: เรียงตามวันที่ได้มา (ล่าสุดหรือเก่าสุดก่อน) แสดงเป็นไทม์ไลน์รายเดือน ฟิกเกอร์ที่ไม่มีวันที่จะอยู่ท้ายสุด",
+        "💎 ใหม่: ความหายาก ฟิกเกอร์แต่ละตัวแสดงจำนวนนักสะสมที่มี พร้อมป้ายตำนาน หายาก ไม่ธรรมดา และทั่วไป และคุณเรียง WCF ของฉันตามความหายากได้",
+      ],
+      vi: [
+        "🗓 Mới: bộ sưu tập của bạn nhớ ngày bạn có từng nhân vật. Khi đánh dấu, ngày hôm nay sẽ được lưu, và bạn có thể tự đặt hoặc đổi ngày (không bắt buộc) trong phần chi tiết của nhân vật",
+        "↕️ Mới trong WCF của tôi: sắp xếp theo ngày có được (mới nhất hoặc cũ nhất trước), hiển thị dưới dạng dòng thời gian theo tháng. Nhân vật chưa có ngày nằm ở cuối",
+        "💎 Mới: độ hiếm. Mỗi nhân vật hiển thị số nhà sưu tầm sở hữu, kèm nhãn Huyền thoại, Hiếm, Ít gặp và Phổ biến, và bạn có thể sắp xếp WCF của tôi theo độ hiếm",
+      ],
+    },
+  },
+  {
     id: 16,
     date: "2026-11-12",
     entries: {
@@ -858,6 +899,26 @@ const T = {
   communityWishLabel:  { es: "en wishlists", en: "on wishlists", th: "ในรายการปรารถนา", fr: "en liste de souhaits", vi: "trong danh sách yêu thích", ja: "ウィッシュリストに登録", zh: "在愿望清单中" },
   figureOwnedBtn:      { es: "✓ Obtenida", en: "✓ Owned", th: "✓ มีแล้ว", fr: "✓ Possédée", vi: "✓ Đã có", ja: "✓ 所持済み", zh: "✓ 已拥有" },
   figureMarkOwnedBtn:  { es: "Marcar como obtenida", en: "Mark as owned", th: "ทำเครื่องหมายว่ามีแล้ว", fr: "Marquer comme possédée", vi: "Đánh dấu đã có", ja: "所持済みにする", zh: "标记为已拥有" },
+  sortGotNew:     { es: "🗓 Recientes", en: "🗓 Newest", th: "🗓 ล่าสุด", fr: "🗓 Récentes", vi: "🗓 Mới nhất", ja: "🗓 新しい順", zh: "🗓 最新获得" },
+  sortGotOld:     { es: "🗓 Antiguas", en: "🗓 Oldest", th: "🗓 เก่าสุด", fr: "🗓 Anciennes", vi: "🗓 Cũ nhất", ja: "🗓 古い順", zh: "🗓 最早获得" },
+  sortRare:       { es: "💎 Rareza", en: "💎 Rarity", th: "💎 ความหายาก", fr: "💎 Rareté", vi: "💎 Độ hiếm", ja: "💎 レア度", zh: "💎 稀有度" },
+  gotOnLabel:     { es: "Obtenida el", en: "Got it on", th: "ได้มาเมื่อ", fr: "Obtenue le", vi: "Ngày có được", ja: "入手日", zh: "获得日期" },
+  gotOnOptional:  { es: "Opcional: añade cuándo la conseguiste", en: "Optional: add when you got it", th: "ไม่บังคับ: เพิ่มวันที่ได้มา", fr: "Facultatif : ajoute la date d'obtention", vi: "Không bắt buộc: thêm ngày bạn có được", ja: "任意：入手した日を追加できます", zh: "可选：添加获得日期" },
+  gotOnClear:     { es: "Quitar fecha", en: "Remove date", th: "ลบวันที่", fr: "Retirer la date", vi: "Xóa ngày", ja: "日付を削除", zh: "清除日期" },
+  noDateGroup:    { es: "Sin fecha", en: "No date", th: "ไม่มีวันที่", fr: "Sans date", vi: "Chưa có ngày", ja: "日付なし", zh: "无日期" },
+  rarityLegendary:{ es: "Legendaria", en: "Legendary", th: "ตำนาน", fr: "Légendaire", vi: "Huyền thoại", ja: "伝説級", zh: "传说" },
+  rarityRare:     { es: "Rara", en: "Rare", th: "หายาก", fr: "Rare", vi: "Hiếm", ja: "レア", zh: "稀有" },
+  rarityUncommon: { es: "Poco común", en: "Uncommon", th: "ไม่ธรรมดา", fr: "Peu commune", vi: "Ít gặp", ja: "やや希少", zh: "少见" },
+  rarityCommon:   { es: "Común", en: "Common", th: "ทั่วไป", fr: "Commune", vi: "Phổ biến", ja: "ありふれた", zh: "常见" },
+  rarityShare: {
+    es: (s: string) => `La tiene el ${s} % de los coleccionistas`,
+    en: (s: string) => `${s}% of collectors own this`,
+    th: (s: string) => `นักสะสม ${s}% มีตัวนี้`,
+    fr: (s: string) => `${s} % des collectionneurs la possèdent`,
+    vi: (s: string) => `${s}% nhà sưu tầm sở hữu`,
+    ja: (s: string) => `コレクターの${s}%が所持`,
+    zh: (s: string) => `${s}% 的收藏家拥有`,
+  },
   communityPhotosHeader: {
     es: (n: number) => `📸 Fotos de la comunidad (${n})`,
     en: (n: number) => `📸 Community photos (${n})`,
@@ -963,6 +1024,34 @@ const AdminCtx = createContext(false);
 // Ids of figures featured as news in the last few days (they get a NEW tag).
 const NewFigureCtx = createContext<Set<number>>(new Set());
 const useAdmin = () => useContext(AdminCtx);
+
+// ── Date each figure was obtained (optional, set automatically on marking or by hand) + community rarity ──
+type OwnedMeta = { dates: Record<string,string>; setDate: (id: number, date: string|null) => void; collectors: number; figureOwned: Record<number,number> };
+const OwnedMetaCtx = createContext<OwnedMeta>({ dates: {}, setDate: () => {}, collectors: 0, figureOwned: {} });
+const todayIso = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const isValidOwnedDate = (s: unknown): s is string => {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s) || s < "1990-01-01" || s > todayIso()) return false;
+  const [y, m, d] = s.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d; // rejects 30 February etc.
+};
+const OWNED_LOCALES: Record<LangCode,string> = { es:"es-ES", en:"en-GB", fr:"fr-FR", ja:"ja-JP", zh:"zh-CN", th:"th-TH-u-ca-gregory", vi:"vi-VN" };
+const formatOwnedDate = (iso: string, lang: LangCode): string =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString(OWNED_LOCALES[lang], { day: "numeric", month: "short", year: "numeric" });
+const formatOwnedMonth = (ym: string, lang: LangCode): string =>
+  new Date(`${ym}-15T12:00:00`).toLocaleDateString(OWNED_LOCALES[lang], { month: "long", year: "numeric" });
+// Rarity comes from how many collectors own the figure. With very few collectors the percentages mean nothing, so no tiers.
+const RARITY_MIN_COLLECTORS = 30;
+type RarityTier = "legendary" | "rare" | "uncommon" | "common";
+function rarityOf(owners: number, collectors: number): { tier: RarityTier; share: number } | null {
+  if (collectors < RARITY_MIN_COLLECTORS) return null;
+  const share = Math.min(100, Math.max(owners, 1) / collectors * 100);
+  const tier: RarityTier = share <= 3 ? "legendary" : share <= 10 ? "rare" : share <= 30 ? "uncommon" : "common";
+  return { tier, share };
+}
+const formatShare = (s: number): string => s < 10 ? String(Math.round(s * 10) / 10) : String(Math.round(s));
+const RARITY_ICON: Record<RarityTier,string> = { legendary: "💎", rare: "⭐", uncommon: "🔹", common: "⚪" };
+const RARITY_COLOR: Record<RarityTier,string> = { legendary: "#a855f7", rare: "#f59e0b", uncommon: "#0196e3", common: "#9ca3af" };
 
 const UserInfoCtx = createContext<{email:string|null; name:string|null; avatar:string|null}>({email:null, name:null, avatar:null});
 const useUserInfo = () => useContext(UserInfoCtx);
@@ -1328,14 +1417,49 @@ function useOwned(userId: string|null, userName?: string|null, userAvatar?: stri
   const [favourites, setFavourites] = useState<Set<number>>(new Set());
   const [lastSeenAnnouncementId, setLastSeenAnnouncementId] = useState<number>(0);
   const [ready, setReady] = useState(false);
+  // Date each owned figure was obtained: { "figureId": "YYYY-MM-DD" }. Optional per figure.
+  const [ownedDates, setOwnedDates] = useState<Record<string,string>>({});
+  const datesRef = useRef<Record<string,string>>({});
+  // Becomes false if the database has no owned_dates column yet: then dates are kept on this device only and never sent.
+  const datesOk = useRef(true);
+  const cleanDates = (raw: unknown, ids: Iterable<number>): Record<string,string> => {
+    const out: Record<string,string> = {};
+    if (!raw || typeof raw !== "object") return out;
+    const idSet = new Set<number>(ids);
+    for (const [k, v] of Object.entries(raw as Record<string,unknown>)) if (idSet.has(Number(k)) && isValidOwnedDate(v)) out[k] = v;
+    return out;
+  };
+  const applyDates = (d: Record<string,string>) => { datesRef.current = d; setOwnedDates(d); };
+  useEffect(() => { setOwnedDates(datesRef.current); }, [owned]); // keeps the exposed copy in step after marking/unmarking
 
   useEffect(() => {
     if (userId) {
-      supabase.from("wcf_progress").select("owned,wishlist,favourites,last_seen_announcement_id").eq("user_id", userId).maybeSingle()
+      const columns = "owned,wishlist,favourites,last_seen_announcement_id";
+      const isMissingColumn = (e: { message?: string; code?: string } | null) => !!e && (e.code === "42703" || /owned_dates/.test(e.message ?? ""));
+      const loadRow = async () => {
+        datesOk.current = true;
+        let res = await supabase.from("wcf_progress").select(`${columns},owned_dates`).eq("user_id", userId).maybeSingle();
+        if (isMissingColumn(res.error)) {
+          datesOk.current = false;
+          res = await supabase.from("wcf_progress").select(columns).eq("user_id", userId).maybeSingle() as typeof res;
+        }
+        return res;
+      };
+      loadRow()
         .then(({ data, error }) => {
           if (error) console.error("Load error:", error);
           if (data) {
             if (data.owned?.length > 0) setOwned(new Set(data.owned));
+            {
+              let local: Record<string,string> = {};
+              try { local = JSON.parse(localStorage.getItem("wcf_owned_dates") ?? "{}"); } catch {}
+              // The server copy wins; dates only found on this device (saved before the column existed) fill the gaps.
+              const merged = { ...cleanDates(local, data.owned ?? []), ...cleanDates((data as { owned_dates?: unknown }).owned_dates, data.owned ?? []) };
+              applyDates(merged);
+              if (datesOk.current && Object.keys(merged).length > Object.keys(cleanDates((data as { owned_dates?: unknown }).owned_dates, data.owned ?? [])).length) {
+                supabase.from("wcf_progress").update({ owned_dates: merged }).eq("user_id", userId).then(() => {});
+              }
+            }
             if (data.wishlist?.length > 0) setWishlist(new Set(data.wishlist));
             if (data.favourites?.length > 0) setFavourites(new Set(data.favourites));
             setLastSeenAnnouncementId(data.last_seen_announcement_id ?? 0);
@@ -1344,6 +1468,7 @@ function useOwned(userId: string|null, userName?: string|null, userAvatar?: stri
               const o = JSON.parse(localStorage.getItem("wcf_owned") ?? "[]");
               const w = JSON.parse(localStorage.getItem("wcf_wishlist") ?? "[]");
               setOwned(new Set(o)); setWishlist(new Set(w));
+              try { applyDates(cleanDates(JSON.parse(localStorage.getItem("wcf_owned_dates") ?? "{}"), o)); } catch {}
               if (o.length > 0 || w.length > 0) {
                 supabase.from("wcf_progress").upsert({
                   user_id: userId, owned: o, wishlist: w,
@@ -1360,18 +1485,20 @@ function useOwned(userId: string|null, userName?: string|null, userAvatar?: stri
         const o = JSON.parse(localStorage.getItem("wcf_owned") ?? "[]");
         const w = JSON.parse(localStorage.getItem("wcf_wishlist") ?? "[]");
         setOwned(new Set(o)); setWishlist(new Set(w));
+        applyDates(cleanDates(JSON.parse(localStorage.getItem("wcf_owned_dates") ?? "{}"), o));
       } catch {}
       setReady(true);
     }
   }, [userId]);
 
-  const saveProgress = useCallback((o: Set<number>, w: Set<number>) => {
+  const saveProgress = useCallback((o: Set<number>, w: Set<number>, dates: Record<string,string> = datesRef.current) => {
     if (userId) {
       supabase.from("wcf_progress")
         .upsert({
           user_id: userId,
           owned: [...o],
           wishlist: [...w],
+          ...(datesOk.current ? { owned_dates: dates } : {}),
           owner_name: userName ?? null,
           owner_avatar: userAvatar ?? null,
           updated_at: new Date().toISOString(),
@@ -1382,12 +1509,27 @@ function useOwned(userId: string|null, userName?: string|null, userAvatar?: stri
     // Always save to localStorage as fallback
     localStorage.setItem("wcf_owned", JSON.stringify([...o]));
     localStorage.setItem("wcf_wishlist", JSON.stringify([...w]));
+    localStorage.setItem("wcf_owned_dates", JSON.stringify(dates));
   }, [userId, userName, userAvatar]);
 
   const toggle = (id: number) => setOwned(prev => {
-    const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id);
-    saveProgress(n, wishlist); return n;
+    const n = new Set(prev); const adding = !n.has(id); adding ? n.add(id) : n.delete(id);
+    // Marking stamps today's date (unless it already has one); unmarking forgets it.
+    const d = { ...datesRef.current };
+    if (adding) { if (!isValidOwnedDate(d[id])) d[id] = todayIso(); } else delete d[id];
+    datesRef.current = d;
+    saveProgress(n, wishlist, d); return n;
   });
+  // Manual edit of the obtained date (null = remove it). Only for figures that are marked as owned.
+  const setOwnedDate = (id: number, date: string|null) => {
+    if (!owned.has(id)) return;
+    const d = { ...datesRef.current };
+    if (date === null || date === "") delete d[id];
+    else if (isValidOwnedDate(date)) d[id] = date;
+    else return;
+    applyDates(d);
+    saveProgress(owned, wishlist, d);
+  };
   const toggleWish = (id: number) => setWishlist(prev => {
     const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id);
     saveProgress(owned, n); return n;
@@ -1411,7 +1553,7 @@ function useOwned(userId: string|null, userName?: string|null, userAvatar?: stri
       .then(({ error }) => { if (error) console.error("Seen save error:", error); });
   };
 
-  return { owned, toggle, wishlist, toggleWish, favourites, toggleFavourite, lastSeenAnnouncementId, markAnnouncementsSeen, imgbbKey: IMGBB_KEY, ready };
+  return { owned, toggle, wishlist, toggleWish, favourites, toggleFavourite, lastSeenAnnouncementId, markAnnouncementsSeen, imgbbKey: IMGBB_KEY, ready, ownedDates, setOwnedDate };
 }
 
 function useCommunityStats() {
@@ -1419,6 +1561,7 @@ function useCommunityStats() {
   const [figureWished, setFigureWished] = useState<Record<number,number>>({});
   const [users, setUsers] = useState(0);
   const [totalOwned, setTotalOwned] = useState(0);
+  const [collectors, setCollectors] = useState(0);
   const [topOwned, setTopOwned] = useState<{id:number;count:number}[]>([]);
   const [topWished, setTopWished] = useState<{id:number;count:number}[]>([]);
 
@@ -1429,8 +1572,10 @@ function useCommunityStats() {
         const oc: Record<number,number> = {};
         const wc: Record<number,number> = {};
         let tot = 0;
+        let withFigures = 0;
         for(const r of rows) {
           const o = Array.isArray(r.owned) ? r.owned : [];
+          if (o.length > 0) withFigures++;
           const w = Array.isArray(r.wishlist) ? r.wishlist : [];
           tot += o.length;
           for(const id of o) oc[id] = (oc[id]??0) + 1;
@@ -1440,12 +1585,13 @@ function useCommunityStats() {
         setFigureWished(wc);
         setUsers(rows.length);
         setTotalOwned(tot);
+        setCollectors(withFigures);
         setTopOwned(Object.entries(oc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,count])=>({id:Number(id),count})));
         setTopWished(Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,count])=>({id:Number(id),count})));
       });
   }, []);
 
-  return { figureOwned, figureWished, users, totalOwned, topOwned, topWished };
+  return { figureOwned, figureWished, users, totalOwned, collectors, topOwned, topWished };
 }
 
 type LeaderboardEntry = { userId: string; name: string; count: number; ownedIds?: number[]; avatar?: string|null };
@@ -5892,6 +6038,8 @@ function FigureDetailModal({ figure, set, series, isOwned, isWished, onToggle, o
   userId?: string;
 }) {
   const { t, lang } = useTr();
+  const { dates: ownedDates, setDate: setOwnedDate, collectors, figureOwned } = useContext(OwnedMetaCtx);
+  const rarity = rarityOf(figureOwned[figure.id] ?? 0, collectors);
   const formatDate = (d?: string) => { if(!d) return null; const [y,m]=d.split("-"); return `${T.months[lang][parseInt(m)-1]} ${y}`; };
   const { photos } = useFigurePhotos(figure.id);
   const [uploading, setUploading] = useState(false);
@@ -6011,6 +6159,15 @@ function FigureDetailModal({ figure, set, series, isOwned, isWished, onToggle, o
               <div style={{fontSize:10,color:"var(--text4)"}}>{t("communityWishLabel")}</div>
             </div>
           </div>
+          {rarity && (
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:14,padding:"8px 10px",borderRadius:8,border:`1px solid ${RARITY_COLOR[rarity.tier]}55`,background:`${RARITY_COLOR[rarity.tier]}14`}}>
+              <span style={{fontSize:18}}>{RARITY_ICON[rarity.tier]}</span>
+              <div style={{minWidth:0}}>
+                <div style={{fontSize:12,fontWeight:700,color:RARITY_COLOR[rarity.tier]}}>{t(({legendary:"rarityLegendary",rare:"rarityRare",uncommon:"rarityUncommon",common:"rarityCommon"} as const)[rarity.tier])}</div>
+                <div style={{fontSize:11,color:"var(--text3)"}}>{t("rarityShare", formatShare(rarity.share))}</div>
+              </div>
+            </div>
+          )}
           {/* Actions */}
           <div style={{display:"flex",gap:8,marginBottom:14}}>
             <button onClick={onToggle} style={{flex:1,padding:"10px",borderRadius:10,border:"none",background:isOwned?series.color:"#0196e3",color:"#fff",cursor:"pointer",fontSize:13,fontWeight:700}}>
@@ -6020,6 +6177,21 @@ function FigureDetailModal({ figure, set, series, isOwned, isWished, onToggle, o
               {isWished ? "💛" : "🤍"}
             </button>
           </div>
+
+          {isOwned && (
+            <div style={{marginBottom:14,padding:"8px 10px",borderRadius:8,border:"1px solid var(--border)",background:"var(--bg2)"}}>
+              <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                <span style={{fontSize:12,fontWeight:700,color:"var(--text3)"}}>🗓 {t("gotOnLabel")}</span>
+                <input type="date" value={ownedDates[figure.id] ?? ""} min="1990-01-01" max={todayIso()}
+                  onChange={e=>setOwnedDate(figure.id, e.target.value || null)}
+                  style={{flex:1,minWidth:130,padding:"5px 8px",fontSize:12,borderRadius:6,border:"1px solid var(--border)",background:"var(--bg)",color:"var(--text)",colorScheme:"light dark"}} />
+                {ownedDates[figure.id] && (
+                  <button onClick={()=>setOwnedDate(figure.id, null)} style={{padding:"5px 8px",fontSize:11,borderRadius:6,border:"1px solid var(--border)",background:"var(--bg)",color:"var(--text3)",cursor:"pointer"}}>{t("gotOnClear")}</button>
+                )}
+              </div>
+              {!ownedDates[figure.id] && <div style={{fontSize:10,color:"var(--text4)",marginTop:4}}>{t("gotOnOptional")}</div>}
+            </div>
+          )}
 
           {/* Community photos */}
           {photos.length > 0 && (
@@ -7330,9 +7502,9 @@ function useHasNewCollectionActivity(userId?: string | null) {
 function MainApp() {
   const { user, authReady, signInWithGoogle, signInWithEmail, verifyEmailCode, updateName, updateAvatar, signOut } = useAuth();
   const { hasNew: hasNewCollectionActivity, markSeen: markCollectionActivitySeen } = useHasNewCollectionActivity(user?.id ?? null);
-  const { owned, toggle, wishlist, toggleWish, favourites, toggleFavourite, lastSeenAnnouncementId, markAnnouncementsSeen, imgbbKey, ready: ownedReady } = useOwned(user?.id ?? null, user?.name ?? null, user?.avatar ?? null);
+  const { owned, toggle, wishlist, toggleWish, favourites, toggleFavourite, lastSeenAnnouncementId, markAnnouncementsSeen, imgbbKey, ready: ownedReady, ownedDates, setOwnedDate } = useOwned(user?.id ?? null, user?.name ?? null, user?.avatar ?? null);
   const { data, setData, ready: dataReady, status: catalogueStatus, progress: catalogueProgress, reload: reloadCatalogue } = useData();
-  const { figureOwned: communityOwned, figureWished: communityWished, users: communityUsers, totalOwned: communityTotal, topOwned, topWished } = useCommunityStats();
+  const { figureOwned: communityOwned, figureWished: communityWished, users: communityUsers, totalOwned: communityTotal, collectors: communityCollectors, topOwned, topWished } = useCommunityStats();
   const [figuresWithPhotos, setFiguresWithPhotos] = useState<Record<number,number>>({});
 
   // Registra la última visita real (abrió la app, marque algo o no), una vez por sesión de navegador
@@ -7529,7 +7701,7 @@ function MainApp() {
 
   // ── Filter/sort/size state (independent per tab) ───────────
   const [colSearch,  setColSearch]  = useState("");
-  const [colSort,    setColSort]    = useState<"alpha"|"date">("date");
+  const [colSort,    setColSort]    = useState<"alpha"|"date"|"gotNew"|"gotOld"|"rare">("date");
   const [colSize,    setColSize]    = useState<"s"|"m"|"l">("m");
   const [colSubTab,  setColSubTab]  = useState<"owned"|"wishlist">("owned");
   const [expandedSeries, setExpandedSeries] = useState<Set<string>>(new Set());
@@ -7676,10 +7848,24 @@ function MainApp() {
       return matcher(combined, figure.name.toLowerCase());
     });
 
-  const applySort = (items: FlatFigure[], sort: "alpha"|"date", search: string = "") => {
-    const sorted = [...items].sort((a,b) => sort==="date"
-      ? (a.set.releaseDate??"").localeCompare(b.set.releaseDate??"")
-      : a.figure.name.localeCompare(b.figure.name));
+  const applySort = (items: FlatFigure[], sort: "alpha"|"date"|"gotNew"|"gotOld"|"rare", search: string = "") => {
+    const byCatalogue = (a: FlatFigure, b: FlatFigure) => (a.set.releaseDate??"").localeCompare(b.set.releaseDate??"");
+    const sorted = [...items].sort((a,b) => {
+      if (sort==="gotNew" || sort==="gotOld") {
+        // Figures without a date always go last, in catalogue order.
+        const da = ownedDates[a.figure.id], db = ownedDates[b.figure.id];
+        if (!da && !db) return byCatalogue(a,b);
+        if (!da) return 1;
+        if (!db) return -1;
+        const c = da.localeCompare(db);
+        return c!==0 ? (sort==="gotNew" ? -c : c) : byCatalogue(a,b);
+      }
+      if (sort==="rare") {
+        const c = Math.max(communityOwned[a.figure.id]??0,1) - Math.max(communityOwned[b.figure.id]??0,1);
+        return c!==0 ? c : byCatalogue(a,b);
+      }
+      return sort==="date" ? byCatalogue(a,b) : a.figure.name.localeCompare(b.figure.name);
+    });
     const matcher = buildSearchMatcher(search);
     if (!matcher) return sorted;
     const nameMatch = (f: FlatFigure) => matcher(f.figure.name.toLowerCase());
@@ -7913,9 +8099,12 @@ function MainApp() {
               <option value="all">{t("filterSeries")}</option>
               {uniqSeries.map(s=><option key={s.id} value={s.id}>{seriesLabel(s.name, lang)}</option>)}
             </select>
-            <select value={colSort} onChange={e=>setColSort(e.target.value as "alpha"|"date")} style={{...selectStyle,fontSize:11}}>
+            <select value={colSort} onChange={e=>setColSort(e.target.value as typeof colSort)} style={{...selectStyle,fontSize:11}}>
               <option value="date">📅</option>
               <option value="alpha">A/Z</option>
+              <option value="gotNew">{t("sortGotNew")}</option>
+              <option value="gotOld">{t("sortGotOld")}</option>
+              <option value="rare">{t("sortRare")}</option>
             </select>
             <select value={colSize} onChange={e=>setColSize(e.target.value as "s"|"m"|"l")} style={{...selectStyle,fontSize:11}}>
               <option value="s">S</option>
@@ -8030,6 +8219,63 @@ function MainApp() {
                     return <div style={{textAlign:"center",padding:"2rem",color:"var(--text4)",fontSize:13}}>{emptyMsg}</div>;
                   }
 
+                  const renderColCard = ({figure,set,series,groupName}: typeof activeItems[number]) => {
+                              const isConfirm = confirmFigure?.figure.id===figure.id;
+                              return (
+                                <div key={figure.id} style={{position:"relative"}}>
+                                  <SearchResultCard figure={figure} series={series} set={set} groupName={groupName}
+                                    isOwned={mode==="owned"} isWished={mode==="wishlist"} compact hideIcons
+                                    userPhotoCount={figuresWithPhotos[figure.id]??0} userId={user?.id}
+                                    onToggle={()=>setConfirmFigure(isConfirm?null:{figure,series,set,mode})}
+                                    onToggleWish={()=>setConfirmFigure(isConfirm?null:{figure,series,set,mode})} />
+                                  {mode==="owned" && (()=>{ const r = rarityOf(communityOwned[figure.id]??0, communityCollectors); return r && (r.tier==="legendary"||r.tier==="rare")
+                                    ? <span title={`${t(r.tier==="legendary"?"rarityLegendary":"rarityRare")} · ${t("rarityShare", formatShare(r.share))}`} style={{position:"absolute",top:3,left:3,zIndex:4,fontSize:12,lineHeight:1,pointerEvents:"none",filter:"drop-shadow(0 0 2px rgba(0,0,0,0.6))"}}>{RARITY_ICON[r.tier]}</span> : null; })()}
+                                  {isConfirm && mode==="owned" && (
+                                    <div style={{position:"absolute",inset:0,borderRadius:8,background:"rgba(0,0,0,0.75)",zIndex:10,display:"flex",flexDirection:"column",justifyContent:"center",gap:4,padding:6}}>
+                                      <button onClick={e=>{e.stopPropagation();setDetailFigureCol({figure,series,set});setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"rgba(255,255,255,0.9)",color:"#0196e3",cursor:"pointer",fontSize:9,fontWeight:700}}>🔍 Details</button>
+                                      <button onClick={e=>{e.stopPropagation();toggleWish(figure.id);toggle(figure.id);setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"#fef3c7",color:"#92400e",cursor:"pointer",fontSize:9,fontWeight:700}}>{t("moveToWishlist")}</button>
+                                      <button onClick={e=>{e.stopPropagation();toggle(figure.id);setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"#fee2e2",color:"#dc2626",cursor:"pointer",fontSize:9,fontWeight:700}}>{t("removeItem")}</button>
+                                      <button onClick={e=>{e.stopPropagation();setConfirmFigure(null);}} style={{padding:"4px",borderRadius:6,border:"none",background:"rgba(255,255,255,0.15)",color:"#fff",cursor:"pointer",fontSize:9}}>{t("cancelBtn")}</button>
+                                    </div>
+                                  )}
+                                  {isConfirm && mode==="wishlist" && (
+                                    <div style={{position:"absolute",inset:0,borderRadius:8,background:"rgba(0,0,0,0.75)",zIndex:10,display:"flex",flexDirection:"column",justifyContent:"center",gap:4,padding:6}}>
+                                      <button onClick={e=>{e.stopPropagation();setDetailFigureCol({figure,series,set});setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"rgba(255,255,255,0.9)",color:"#0196e3",cursor:"pointer",fontSize:9,fontWeight:700}}>🔍 Details</button>
+                                      <button onClick={e=>{e.stopPropagation();toggle(figure.id);setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"#e6f4fd",color:"#0174b0",cursor:"pointer",fontSize:9,fontWeight:700}}>{t("moveToOwned")}</button>
+                                      <button onClick={e=>{e.stopPropagation();toggleWish(figure.id);setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"#fee2e2",color:"#dc2626",cursor:"pointer",fontSize:9,fontWeight:700}}>{t("removeItem")}</button>
+                                      <button onClick={e=>{e.stopPropagation();setConfirmFigure(null);}} style={{padding:"4px",borderRadius:6,border:"none",background:"rgba(255,255,255,0.15)",color:"#fff",cursor:"pointer",fontSize:9}}>{t("cancelBtn")}</button>
+                                    </div>
+                                  )}
+                                  {mode==="owned" && (colSort==="gotNew"||colSort==="gotOld") && (
+                                    <div style={{fontSize:9,textAlign:"center",color:"var(--text4)",marginTop:2}}>{ownedDates[figure.id] ? formatOwnedDate(ownedDates[figure.id], lang) : ""}</div>
+                                  )}
+                                </div>
+                              );
+                  };
+                  const gridCols = `repeat(auto-fill, minmax(${colSize==="s"?70:colSize==="m"?95:130}px, 1fr))`;
+
+                  // Sorted by obtained date: one timeline grouped by month instead of by series.
+                  if (mode==="owned" && (colSort==="gotNew"||colSort==="gotOld")) {
+                    const months: { key: string; items: typeof activeItems }[] = [];
+                    for (const item of activeItems) {
+                      const d = ownedDates[item.figure.id];
+                      const key = d ? d.slice(0,7) : "none";
+                      const last = months[months.length-1];
+                      if (last && last.key===key) last.items.push(item); else months.push({ key, items: [item] });
+                    }
+                    return months.map(m => (
+                      <div key={m.key} style={{marginBottom:14}}>
+                        <div style={{display:"flex",alignItems:"center",gap:8,margin:"4px 2px 8px",fontSize:13,fontWeight:700,color:"var(--text)"}}>
+                          <span>{m.key==="none" ? t("noDateGroup") : formatOwnedMonth(m.key, lang)}</span>
+                          <span style={{fontSize:11,color:"var(--text3)",background:"var(--bg2)",padding:"1px 8px",borderRadius:10,fontWeight:600}}>{m.items.length}</span>
+                        </div>
+                        <div style={{display:"grid",gridTemplateColumns:gridCols,gap:8}}>
+                          {m.items.map(renderColCard)}
+                        </div>
+                      </div>
+                    ));
+                  }
+
                   // Agrupamos por NOMBRE de franquicia (no por id interno), para fusionar
                   // en una sola fila las que están registradas por separado como oficial/resina.
                   // Respetamos el orden en que aparecen por primera vez en el catálogo.
@@ -8063,35 +8309,8 @@ function MainApp() {
                           <span style={{fontSize:12,color:"var(--text3)",background:"var(--bg)",padding:"2px 9px",borderRadius:10,fontWeight:600,flexShrink:0}}>{items.length}</span>
                         </div>
                         {isOpen && (
-                          <div style={{display:"grid",gridTemplateColumns:`repeat(auto-fill, minmax(${colSize==="s"?70:colSize==="m"?95:130}px, 1fr))`,gap:8,padding:12}}>
-                            {items.map(({figure,set,series,groupName})=>{
-                              const isConfirm = confirmFigure?.figure.id===figure.id;
-                              return (
-                                <div key={figure.id} style={{position:"relative"}}>
-                                  <SearchResultCard figure={figure} series={series} set={set} groupName={groupName}
-                                    isOwned={mode==="owned"} isWished={mode==="wishlist"} compact hideIcons
-                                    userPhotoCount={figuresWithPhotos[figure.id]??0} userId={user?.id}
-                                    onToggle={()=>setConfirmFigure(isConfirm?null:{figure,series,set,mode})}
-                                    onToggleWish={()=>setConfirmFigure(isConfirm?null:{figure,series,set,mode})} />
-                                  {isConfirm && mode==="owned" && (
-                                    <div style={{position:"absolute",inset:0,borderRadius:8,background:"rgba(0,0,0,0.75)",zIndex:10,display:"flex",flexDirection:"column",justifyContent:"center",gap:4,padding:6}}>
-                                      <button onClick={e=>{e.stopPropagation();setDetailFigureCol({figure,series,set});setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"rgba(255,255,255,0.9)",color:"#0196e3",cursor:"pointer",fontSize:9,fontWeight:700}}>🔍 Details</button>
-                                      <button onClick={e=>{e.stopPropagation();toggleWish(figure.id);toggle(figure.id);setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"#fef3c7",color:"#92400e",cursor:"pointer",fontSize:9,fontWeight:700}}>{t("moveToWishlist")}</button>
-                                      <button onClick={e=>{e.stopPropagation();toggle(figure.id);setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"#fee2e2",color:"#dc2626",cursor:"pointer",fontSize:9,fontWeight:700}}>{t("removeItem")}</button>
-                                      <button onClick={e=>{e.stopPropagation();setConfirmFigure(null);}} style={{padding:"4px",borderRadius:6,border:"none",background:"rgba(255,255,255,0.15)",color:"#fff",cursor:"pointer",fontSize:9}}>{t("cancelBtn")}</button>
-                                    </div>
-                                  )}
-                                  {isConfirm && mode==="wishlist" && (
-                                    <div style={{position:"absolute",inset:0,borderRadius:8,background:"rgba(0,0,0,0.75)",zIndex:10,display:"flex",flexDirection:"column",justifyContent:"center",gap:4,padding:6}}>
-                                      <button onClick={e=>{e.stopPropagation();setDetailFigureCol({figure,series,set});setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"rgba(255,255,255,0.9)",color:"#0196e3",cursor:"pointer",fontSize:9,fontWeight:700}}>🔍 Details</button>
-                                      <button onClick={e=>{e.stopPropagation();toggle(figure.id);setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"#e6f4fd",color:"#0174b0",cursor:"pointer",fontSize:9,fontWeight:700}}>{t("moveToOwned")}</button>
-                                      <button onClick={e=>{e.stopPropagation();toggleWish(figure.id);setConfirmFigure(null);}} style={{padding:"5px 4px",borderRadius:6,border:"none",background:"#fee2e2",color:"#dc2626",cursor:"pointer",fontSize:9,fontWeight:700}}>{t("removeItem")}</button>
-                                      <button onClick={e=>{e.stopPropagation();setConfirmFigure(null);}} style={{padding:"4px",borderRadius:6,border:"none",background:"rgba(255,255,255,0.15)",color:"#fff",cursor:"pointer",fontSize:9}}>{t("cancelBtn")}</button>
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })}
+                          <div style={{display:"grid",gridTemplateColumns:gridCols,gap:8,padding:12}}>
+                            {items.map(renderColCard)}
                           </div>
                         )}
                       </div>
@@ -8385,12 +8604,14 @@ function MainApp() {
       <AdminCtx.Provider value={isAdmin}>
         <SeriesDataCtx.Provider value={data}>
           <NewFigureCtx.Provider value={newFigureIds}>
+          <OwnedMetaCtx.Provider value={{ dates: ownedDates, setDate: setOwnedDate, collectors: communityCollectors, figureOwned: communityOwned }}>
           <DragCtx.Provider value={{dragging:dragState, setDragging:setDragState}}>
             {appContent}
             {showChangelog && <ChangelogModal digests={digests} onClose={()=>{ localStorage.setItem("wcf_changelog_seen", String(latestId)); if (digests.length > 0) localStorage.setItem("wcf_digest_seen", String(digests[0].id)); setShowChangelog(false); }} />}
             {showNewsModal && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onClose={closeNewsModal} />}
             {showNewsHistory && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onClose={()=>setShowNewsHistory(false)} />}
           </DragCtx.Provider>
+          </OwnedMetaCtx.Provider>
           </NewFigureCtx.Provider>
         </SeriesDataCtx.Provider>
       </AdminCtx.Provider>
