@@ -6,6 +6,33 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 // ============================================================
 const CHANGELOG: { id: number; date: string; entries: ChangelogText }[] = [
   {
+    id: 18,
+    date: "2026-12-15",
+    entries: {
+      en: [
+        "📅 New: News calendar. Open the news (🎉) and tap “News calendar” to see everything that was announced, day by day and month by month. Tap a day to see its figures and open any of them",
+      ],
+      es: [
+        "📅 Novedad: Calendario de novedades. Abre las novedades (🎉) y pulsa «Calendario de novedades» para ver todo lo que se anunció, día a día y mes a mes. Toca un día para ver sus figuras y abrir cualquiera",
+      ],
+      fr: [
+        "📅 Nouveau : Calendrier des nouveautés. Ouvre les nouveautés (🎉) et touche « Calendrier des nouveautés » pour voir tout ce qui a été annoncé, jour par jour et mois par mois. Touche un jour pour voir ses figurines et ouvrir celle de ton choix",
+      ],
+      ja: [
+        "📅 新機能：新着カレンダー。新着（🎉）を開いて「新着カレンダー」をタップすると、発表されたものを日ごと・月ごとに確認できます。日付をタップするとその日のフィギュアが表示され、タップして詳細を開けます",
+      ],
+      zh: [
+        "📅 新功能：新品日历。打开新品（🎉）并点击「新品日历」，即可按天、按月查看所有已发布的新品。点按某一天可查看当天的人偶并打开详情",
+      ],
+      th: [
+        "📅 ใหม่: ปฏิทินของใหม่ เปิดของใหม่ (🎉) แล้วแตะ “ปฏิทินของใหม่” เพื่อดูทุกอย่างที่ประกาศไว้ ทีละวันและทีละเดือน แตะวันที่เพื่อดูฟิกเกอร์ของวันนั้นและเปิดรายละเอียดได้",
+      ],
+      vi: [
+        "📅 Mới: Lịch tin mới. Mở tin mới (🎉) và chạm “Lịch tin mới” để xem mọi thứ đã được thông báo, theo từng ngày và từng tháng. Chạm vào một ngày để xem các nhân vật và mở chi tiết",
+      ],
+    },
+  },
+  {
     id: 17,
     date: "2026-12-14",
     entries: {
@@ -919,6 +946,29 @@ const T = {
     ja: (s: string) => `コレクターの${s}%が所持`,
     zh: (s: string) => `${s}% 的收藏家拥有`,
   },
+  calOpen:        { es: "Calendario de novedades", en: "News calendar", th: "ปฏิทินของใหม่", fr: "Calendrier des nouveautés", vi: "Lịch tin mới", ja: "新着カレンダー", zh: "新品日历" },
+  calTitle:       { es: "Calendario de novedades", en: "News calendar", th: "ปฏิทินของใหม่", fr: "Calendrier des nouveautés", vi: "Lịch tin mới", ja: "新着カレンダー", zh: "新品日历" },
+  calMonthEmpty:  { es: "No hay novedades este mes", en: "Nothing announced this month", th: "เดือนนี้ไม่มีของใหม่", fr: "Aucune nouveauté ce mois-ci", vi: "Tháng này chưa có tin mới", ja: "今月の新着はありません", zh: "本月没有新品" },
+  calPickDay:     { es: "Toca un día para ver qué se anunció", en: "Tap a day to see what was announced", th: "แตะวันที่เพื่อดูของใหม่", fr: "Touche un jour pour voir les nouveautés", vi: "Chạm vào một ngày để xem tin mới", ja: "日付をタップして新着を見る", zh: "点按日期查看当天新品" },
+  calLoadError:   { es: "No se pudo cargar este mes", en: "Couldn't load this month", th: "โหลดเดือนนี้ไม่ได้", fr: "Impossible de charger ce mois", vi: "Không tải được tháng này", ja: "この月を読み込めませんでした", zh: "无法加载本月" },
+  calSummary: {
+    es: (n: number, d: number) => `${n} ${n === 1 ? "figura" : "figuras"} en ${d} ${d === 1 ? "día" : "días"}`,
+    en: (n: number, d: number) => `${n} ${n === 1 ? "figure" : "figures"} on ${d} ${d === 1 ? "day" : "days"}`,
+    th: (n: number, d: number) => `${n} ฟิกเกอร์ ใน ${d} วัน`,
+    fr: (n: number, d: number) => `${n} ${n === 1 ? "figurine" : "figurines"} sur ${d} ${d === 1 ? "jour" : "jours"}`,
+    vi: (n: number, d: number) => `${n} nhân vật trong ${d} ngày`,
+    ja: (n: number, d: number) => `${d}日間で${n}体`,
+    zh: (n: number, d: number) => `${d}天共${n}个人偶`,
+  },
+  calSetFigures: {
+    es: (n: number) => `set de ${n} figuras`,
+    en: (n: number) => `set of ${n} figures`,
+    th: (n: number) => `เซ็ต ${n} ตัว`,
+    fr: (n: number) => `set de ${n} figurines`,
+    vi: (n: number) => `bộ ${n} nhân vật`,
+    ja: (n: number) => `${n}体セット`,
+    zh: (n: number) => `${n}个人偶套装`,
+  },
   communityPhotosHeader: {
     es: (n: number) => `📸 Fotos de la comunidad (${n})`,
     en: (n: number) => `📸 Community photos (${n})`,
@@ -1084,7 +1134,7 @@ function useLang() {
 //  TYPES
 // ============================================================
 type CategoryType = "oficial" | "resina";
-interface Figure { id: number; name: string; emoji: string; image?: string; tags?: string; altImages?: string[]; }
+interface Figure { id: number; name: string; emoji: string; image?: string; tags?: string; altImages?: string[]; announcedAt?: string; /* admin-set day (YYYY-MM-DD) it shows on the news calendar */ }
 interface FigureSet { id: number; name: string; releaseDate?: string; seriesLogo?: string; image?: string; figures: Figure[]; }
 interface FigureGroup { id: number; name: string; logo?: string; sets: FigureSet[]; }
 interface Series { id: number; name: string; emoji: string; logo?: string; logoHeader?: string; bgImage?: string; color: string; category: CategoryType; sets: FigureSet[]; groups: FigureGroup[]; }
@@ -2203,6 +2253,7 @@ function FigureModal({ title, initial, apiKey, onSave, onClose }: { title:string
   const [emoji, setEmoji] = useState(initial?.emoji??"⭐");
   const [image, setImage] = useState(initial?.image??"");
   const [altImages, setAltImages] = useState<string[]>(initial?.altImages??[]);
+  const [announcedAt, setAnnouncedAt] = useState(initial?.announcedAt ?? "");
   // Parse existing tags into selected series ids and free text
   const parseTags = (tags?: string) => {
     if (!tags) return { seriesIds: [] as number[], freeText: "" };
@@ -2270,9 +2321,17 @@ function FigureModal({ title, initial, apiKey, onSave, onClose }: { title:string
           </label>
         </Field>
       )}
+      <Field label="📅 Fecha de anuncio en el calendario (opcional)">
+        <div style={{display:"flex",gap:8,alignItems:"center"}}>
+          <input type="date" value={announcedAt} min="1990-01-01" max={todayIso()} onChange={e=>setAnnouncedAt(e.target.value)}
+            style={{flex:1,padding:"6px 8px",fontSize:13,borderRadius:6,border:"1px solid var(--border)",background:"var(--bg)",color:"var(--text)"}} />
+          {announcedAt && <Btn small onClick={()=>setAnnouncedAt("")}>Quitar</Btn>}
+        </div>
+        <div style={{fontSize:11,color:"var(--text4)",marginTop:4}}>Si la pones, la figura sale en el calendario de novedades ese día (sustituye a la fecha de su novedad, si ya tenía una).</div>
+      </Field>
       <div style={{marginTop:20,display:"flex",gap:8,justifyContent:"flex-end"}}>
         <Btn onClick={onClose}>{t("cancel")}</Btn>
-        <Btn onClick={()=>{if(name.trim()){onSave({name:name.trim(),emoji,image,tags:buildTags(),altImages:altImages.filter(Boolean)}, markAsNews, wasNewsInitial);onClose();}}} variant="primary">{t("save")}</Btn>
+        <Btn onClick={()=>{if(name.trim()){onSave({name:name.trim(),emoji,image,tags:buildTags(),altImages:altImages.filter(Boolean),announcedAt:isValidOwnedDate(announcedAt)?announcedAt:undefined}, markAsNews, wasNewsInitial);onClose();}}} variant="primary">{t("save")}</Btn>
       </div>
     </Modal>
   );
@@ -5540,7 +5599,7 @@ function AnnounceSetModal({ ctx, apiKey, onSaveImage, onClose }: { ctx: { set: F
   );
 }
 
-function NewsModal({ favItems, allItems, data, onOpenDetail, onClose }: { favItems: Announcement[]; allItems: Announcement[]; data: Series[]; onOpenDetail: (figureId:string)=>void; onClose: ()=>void }) {
+function NewsModal({ favItems, allItems, data, onOpenDetail, onOpenCalendar, onClose }: { favItems: Announcement[]; allItems: Announcement[]; data: Series[]; onOpenDetail: (figureId:string)=>void; onOpenCalendar?: ()=>void; onClose: ()=>void }) {
   const { t, lang } = useTr();
   const isAdmin = useAdmin();
   const showSwitch = allItems.length > favItems.length;
@@ -5565,6 +5624,14 @@ function NewsModal({ favItems, allItems, data, onOpenDetail, onClose }: { favIte
   return (
     <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:310,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
       <div style={{position:"relative",width:"100%",maxWidth:360,maxHeight:"85vh",background:"var(--bg)",borderRadius:16,overflow:"hidden",display:"flex",flexDirection:"column",boxShadow:"0 8px 32px rgba(0,0,0,0.3)"}}>
+        {onOpenCalendar && (
+          <div style={{padding:"10px 44px 0 12px",flexShrink:0}}>
+            <button onClick={()=>{ onOpenCalendar(); onClose(); }}
+              style={{width:"100%",padding:"7px",borderRadius:8,border:"1px solid #0196e3",background:"transparent",color:"#0196e3",fontSize:11,fontWeight:700,cursor:"pointer"}}>
+              📅 {t("calOpen")}
+            </button>
+          </div>
+        )}
         {showSwitch && (
           <div style={{display:"flex",gap:6,padding:"10px 12px 0",flexShrink:0}}>
             <button onClick={()=>setShowAll(false)} style={{flex:1,padding:"7px",borderRadius:8,border:"none",fontSize:11,fontWeight:700,cursor:"pointer",background:!showAll?"#0196e3":"var(--bg2)",color:!showAll?"#fff":"var(--text3)"}}>{t("newsFilterFavs")}</button>
@@ -5668,6 +5735,266 @@ function NewsModal({ favItems, allItems, data, onOpenDetail, onClose }: { favIte
             <div style={{fontSize:13,color:"var(--text3)",lineHeight:1.4}}>{showAll ? t("newsEmptyAll") : t("newsEmptyFavs")}</div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+
+// ============================================================
+//  NEWS CALENDAR: every figure/set announced, by day, month by month
+// ============================================================
+const localDayKey = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+
+function NewsCalendarModal({ data, onOpenDetail, onSetAnnounced, onClose }: { data: Series[]; onOpenDetail: (figureId: string) => void; onSetAnnounced?: (ids: number[], date: string|null) => void; onClose: () => void }) {
+  const { t, lang } = useTr();
+  const canEdit = useAdmin() && !!onSetAnnounced;
+  const [picking, setPicking] = useState(false);
+  const [pickQuery, setPickQuery] = useState("");
+  const [picked, setPicked] = useState<Set<number>>(new Set());
+  const now = new Date();
+  const [cursor, setCursor] = useState({ y: now.getFullYear(), m: now.getMonth() });   // m: 0-11
+  const [firstMonth, setFirstMonth] = useState<{ y: number; m: number } | null>(null); // oldest month with announcements
+  const [rows, setRows] = useState<Announcement[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [openSet, setOpenSet] = useState<number | null>(null);
+  const cache = useRef(new Map<string, Announcement[]>());
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    supabase.from("wcf_announcements").select("created_at").eq("active", true).order("created_at", { ascending: true }).limit(1)
+      .then(({ data: r, error }) => {
+        const first = !error && r && r[0]?.created_at ? new Date(r[0].created_at) : null;
+        if (first) setFirstMonth({ y: first.getFullYear(), m: first.getMonth() });
+        else setFirstMonth(null);
+      });
+  }, []);
+
+  useEffect(() => {
+    const key = `${cursor.y}-${cursor.m}`;
+    setOpenSet(null);
+    const cached = cache.current.get(key);
+    if (cached) { setRows(cached); setStatus("ready"); return; }
+    let cancelled = false;
+    setStatus("loading");
+    const from = new Date(cursor.y, cursor.m, 1), to = new Date(cursor.y, cursor.m + 1, 1);
+    supabase.from("wcf_announcements").select("*").eq("active", true)
+      .gte("created_at", from.toISOString()).lt("created_at", to.toISOString())
+      .order("created_at", { ascending: true }).limit(2000)
+      .then(({ data: r, error }) => {
+        if (cancelled) return;
+        if (error || !r) { console.error("News calendar load error:", error); setStatus("failed"); return; }
+        cache.current.set(key, r as Announcement[]);
+        setRows(r as Announcement[]); setStatus("ready");
+      });
+    return () => { cancelled = true; };
+  }, [cursor.y, cursor.m, reloadKey]);
+
+  // Announcements that still point at something in the catalogue, grouped by local day.
+  type DayItem = { a: Announcement; ref: AnnouncementRef; figures: number; manual?: boolean };
+  // Figures the admin placed on a day by hand (announcedAt) — they win over that figure's own announcement, if it has one.
+  const manual = useMemo(() => {
+    const list: { fig: Figure; ref: AnnouncementRef; date: string }[] = [];
+    for (const series of data) {
+      const scan = (sets: FigureSet[] | undefined, group?: FigureGroup) => {
+        for (const set of sets ?? []) for (const fig of set.figures ?? []) if (fig.announcedAt) list.push({ fig, ref: { kind: "figure", set, series, group, figureIds: [fig.id] }, date: fig.announcedAt });
+      };
+      scan(series.sets);
+      for (const g of series.groups ?? []) scan(g.sets, g);
+    }
+    return list;
+  }, [data]);
+  const manualIds = useMemo(() => new Set(manual.map(m => m.fig.id)), [manual]);
+  const byDay = useMemo(() => {
+    const map = new Map<string, DayItem[]>();
+    for (const m of manual) {
+      const a: Announcement = { id: -m.fig.id, figure_id: String(m.fig.id), set_id: null, image_url: m.fig.image ?? "", title: m.fig.name, franchise_id: String(m.ref.series.id), created_at: `${m.date}T12:00:00` };
+      const list = map.get(m.date) ?? [];
+      list.push({ a, ref: m.ref, figures: 1, manual: true });
+      map.set(m.date, list);
+    }
+    for (const a of rows) {
+      if (a.figure_id && !a.set_id && manualIds.has(Number(a.figure_id))) continue;
+      const ref = resolveAnnouncement(data, a);
+      if (!ref) continue;
+      const k = localDayKey(new Date(a.created_at));
+      const list = map.get(k) ?? [];
+      list.push({ a, ref, figures: ref.figureIds.length });
+      map.set(k, list);
+    }
+    return map;
+  }, [rows, data, manual, manualIds]);
+
+  const monthKey = `${cursor.y}-${String(cursor.m + 1).padStart(2, "0")}`;
+  const days = [...byDay.keys()].filter(k => k.startsWith(monthKey)).sort();
+  const totalFigures = days.reduce((n, k) => n + byDay.get(k)!.reduce((s, i) => s + i.figures, 0), 0);
+  const bySeries = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const k of days) for (const i of byDay.get(k)!) { const n = i.ref.series.name.trim(); m.set(n, (m.get(n) ?? 0) + i.figures); }
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }, [byDay, monthKey, rows]);
+
+  // When a month opens, show its most recent day with something in it.
+  useEffect(() => {
+    if (status !== "ready") return;
+    setSelectedDay(days.length ? days[days.length - 1] : null);
+  }, [status, monthKey, rows]);
+
+  // Catalogue search for the admin's "add figures to this day" picker.
+  const pickResults = useMemo(() => {
+    if (!picking || pickQuery.trim().length < 2) return [];
+    const matcher = buildSearchMatcher(pickQuery);
+    if (!matcher) return [];
+    const onDay = new Set((byDay.get(selectedDay ?? "") ?? []).flatMap(i => i.ref.kind === "figure" ? i.ref.figureIds : []));
+    const out: { fig: Figure; set: FigureSet; series: Series }[] = [];
+    const scan = (series: Series, sets: FigureSet[] | undefined) => {
+      for (const set of sets ?? []) for (const fig of set.figures ?? []) {
+        if (out.length >= 40 || onDay.has(fig.id)) continue;
+        if (matcher(`${fig.name} ${series.name} ${set.name} ${fig.tags ?? ""}`.toLowerCase(), fig.name.toLowerCase())) out.push({ fig, set, series });
+      }
+    };
+    for (const series of data) { scan(series, series.sets); for (const g of series.groups ?? []) scan(series, g.sets); }
+    return out;
+  }, [picking, pickQuery, data, byDay, selectedDay]);
+
+  const loc = OWNED_LOCALES[lang];
+  const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(loc, { weekday: "short" })); // 1 Jan 2024 is a Monday
+  const daysInMonth = new Date(cursor.y, cursor.m + 1, 0).getDate();
+  const offset = (new Date(cursor.y, cursor.m, 1).getDay() + 6) % 7;
+  const isCurrent = cursor.y === now.getFullYear() && cursor.m === now.getMonth();
+  const effFirst = useMemo(() => {
+    let best = firstMonth ? firstMonth.y * 12 + firstMonth.m : null;
+    for (const m of manual) { const [y, mo] = m.date.split("-").map(Number); const v = y * 12 + (mo - 1); if (best === null || v < best) best = v; }
+    return best;
+  }, [firstMonth, manual]);
+  const atFirst = effFirst !== null && cursor.y * 12 + cursor.m <= effFirst;
+  const go = (delta: number) => setCursor(c => { const d = new Date(c.y, c.m + delta, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
+  const navBtn = (disabled: boolean): React.CSSProperties => ({ width:36,height:36,borderRadius:10,border:"1px solid var(--border)",background:"var(--bg2)",color:disabled?"var(--text4)":"var(--text)",fontSize:18,cursor:disabled?"default":"pointer",opacity:disabled?0.4:1 });
+  const selItems = selectedDay ? (byDay.get(selectedDay) ?? []) : [];
+
+  return (
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.85)",zIndex:290,display:"flex",alignItems:"center",justifyContent:"center",padding:12}}>
+      <div style={{position:"relative",width:"100%",maxWidth:420,maxHeight:"92vh",background:"var(--bg)",borderRadius:16,overflow:"hidden",display:"flex",flexDirection:"column",boxShadow:"0 8px 32px rgba(0,0,0,0.3)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8,padding:"12px 14px",flexShrink:0,borderBottom:"1px solid var(--border)"}}>
+          <div style={{fontSize:15,fontWeight:800,flex:1}}>📅 {t("calTitle")}</div>
+          <button onClick={onClose} aria-label={t("close")} style={{background:"none",border:"none",fontSize:24,color:"var(--text3)",cursor:"pointer",lineHeight:1}}>×</button>
+        </div>
+        <div style={{overflowY:"auto",padding:"12px 14px 16px"}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+            <button onClick={()=>go(-1)} disabled={atFirst} style={navBtn(atFirst)} aria-label="‹">‹</button>
+            <div style={{flex:1,textAlign:"center",fontSize:15,fontWeight:700,textTransform:"capitalize"}}>{formatOwnedMonth(monthKey, lang)}</div>
+            <button onClick={()=>go(1)} disabled={isCurrent} style={navBtn(isCurrent)} aria-label="›">›</button>
+          </div>
+          {status === "failed" ? (
+            <div style={{textAlign:"center",padding:"30px 10px",color:"var(--text3)",fontSize:13}}>
+              <div style={{marginBottom:10}}>{t("calLoadError")}</div>
+              <button onClick={()=>setReloadKey(k=>k+1)} style={{padding:"7px 16px",borderRadius:20,border:"none",background:"#0196e3",color:"#fff",fontSize:12,fontWeight:600,cursor:"pointer"}}>{t("retryBtn")}</button>
+            </div>
+          ) : (
+            <>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:4,marginBottom:4}}>
+                {weekdays.map((w,i)=><div key={i} style={{textAlign:"center",fontSize:10,fontWeight:700,color:"var(--text4)",textTransform:"capitalize"}}>{w}</div>)}
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:4,opacity:status==="loading"?0.45:1,transition:"opacity .15s"}}>
+                {Array.from({ length: offset }, (_, i) => <div key={`e${i}`} />)}
+                {Array.from({ length: daysInMonth }, (_, i) => {
+                  const day = i + 1;
+                  const key = `${monthKey}-${String(day).padStart(2,"0")}`;
+                  const items = byDay.get(key);
+                  const figs = items ? items.reduce((s,x)=>s+x.figures,0) : 0;
+                  const sel = selectedDay === key;
+                  const img = items?.[0]?.a.image_url;
+                  const isToday = key === localDayKey(now);
+                  return (
+                    <button key={key} disabled={!items && !(canEdit && key <= localDayKey(now))} onClick={()=>{ setSelectedDay(key); setOpenSet(null); setPicking(false); }}
+                      style={{position:"relative",aspectRatio:"1",padding:0,borderRadius:8,overflow:"hidden",cursor:(items||canEdit)?"pointer":"default",
+                        border:sel?"2px solid #0196e3":isToday?"1px solid #0196e3":"1px solid var(--border)",background:items?"#000":"var(--bg2)",color:items?"#fff":"var(--text4)"}}>
+                      {img && <img src={img} alt="" loading="lazy" decoding="async" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",opacity:0.8}} />}
+                      <span style={{position:"absolute",top:2,left:4,fontSize:10,fontWeight:700,textShadow:items?"0 1px 2px rgba(0,0,0,0.9)":"none"}}>{day}</span>
+                      {figs > 1 && <span style={{position:"absolute",bottom:2,right:3,fontSize:9,fontWeight:800,background:"#0196e3",color:"#fff",borderRadius:8,padding:"0 5px"}}>{figs}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              <div style={{margin:"12px 2px 8px",fontSize:12,color:"var(--text3)"}}>
+                {status === "loading" ? "…" : totalFigures === 0 ? t("calMonthEmpty") : (<>
+                  <b style={{color:"var(--text)"}}>{t("calSummary", totalFigures, days.length)}</b>
+                  {bySeries.length > 0 && <div style={{marginTop:2}}>{bySeries.slice(0,4).map(([n,c])=>`${seriesLabel(n, lang)} ${c}`).join(" · ")}{bySeries.length>4 ? " …" : ""}</div>}
+                </>)}
+              </div>
+              {selectedDay && (selItems.length > 0 || canEdit) && (
+                <div style={{borderTop:"1px solid var(--border)",paddingTop:10}}>
+                  <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
+                    <div style={{fontSize:12,fontWeight:700,flex:1}}>{formatOwnedDate(selectedDay, lang)}</div>
+                    {canEdit && selectedDay <= localDayKey(now) && <button onClick={()=>{ setPicking(p=>!p); setPickQuery(""); setPicked(new Set()); }}
+                      style={{padding:"4px 10px",borderRadius:14,border:"1px dashed #0196e3",background:"transparent",color:"#0196e3",fontSize:11,fontWeight:700,cursor:"pointer"}}>{picking ? "✕" : "➕ Añadir figuras"}</button>}
+                  </div>
+                  {canEdit && picking && (
+                    <div style={{marginBottom:10,padding:8,borderRadius:10,border:"1px solid var(--border)",background:"var(--bg2)"}}>
+                      <input autoFocus value={pickQuery} onChange={e=>setPickQuery(e.target.value)} placeholder="Busca por nombre, serie o set…"
+                        style={{width:"100%",boxSizing:"border-box",padding:"7px 9px",fontSize:13,borderRadius:8,border:"1px solid var(--border)",background:"var(--bg)",color:"var(--text)"}} />
+                      <div style={{maxHeight:200,overflowY:"auto",marginTop:6,display:"flex",flexDirection:"column",gap:3}}>
+                        {pickQuery.trim().length < 2 && <div style={{fontSize:11,color:"var(--text4)",padding:4}}>Escribe al menos 2 letras</div>}
+                        {pickResults.map(r => (
+                          <label key={r.fig.id} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 6px",borderRadius:8,background:picked.has(r.fig.id)?"#e6f4fd":"var(--bg)",color:picked.has(r.fig.id)?"#0b3a56":"var(--text)",cursor:"pointer",fontSize:12}}>
+                            <input type="checkbox" checked={picked.has(r.fig.id)} onChange={()=>setPicked(p=>{ const n=new Set(p); n.has(r.fig.id)?n.delete(r.fig.id):n.add(r.fig.id); return n; })} />
+                            <span style={{flex:1,minWidth:0}}>
+                              <b>{r.fig.name}</b>
+                              <span style={{color:"#6b7280"}}> · {seriesLabel(r.series.name, lang)} — {r.set.name}</span>
+                              {r.fig.announcedAt && <span style={{color:"#92400e"}}> · 📅 {r.fig.announcedAt}</span>}
+                            </span>
+                          </label>
+                        ))}
+                        {pickQuery.trim().length >= 2 && pickResults.length === 0 && <div style={{fontSize:11,color:"var(--text4)",padding:4}}>Sin resultados</div>}
+                      </div>
+                      <div style={{display:"flex",justifyContent:"flex-end",marginTop:8}}>
+                        <button disabled={picked.size===0} onClick={()=>{ onSetAnnounced!([...picked], selectedDay); setPicking(false); setPicked(new Set()); setPickQuery(""); }}
+                          style={{padding:"7px 14px",borderRadius:20,border:"none",background:"#0196e3",color:"#fff",fontSize:12,fontWeight:700,cursor:picked.size?"pointer":"default",opacity:picked.size?1:0.5}}>
+                          {`Añadir ${picked.size} a este día`}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {selItems.length === 0 && <div style={{fontSize:12,color:"var(--text4)"}}>Nada anunciado este día</div>}
+                  {selItems.map(({a, ref, figures, manual: manual_}) => {
+                    const isSet = ref.kind === "set";
+                    const open = isSet && openSet === a.id;
+                    return (
+                      <div key={a.id} style={{marginBottom:8}}>
+                        <div onClick={()=>{ if (isSet) setOpenSet(open ? null : a.id); else onOpenDetail(String(ref.figureIds[0])); }}
+                          style={{display:"flex",alignItems:"center",gap:10,padding:6,borderRadius:10,border:"1px solid var(--border)",background:"var(--bg2)",cursor:"pointer"}}>
+                          <div style={{width:48,height:48,borderRadius:8,overflow:"hidden",background:"#000",flexShrink:0}}>
+                            {a.image_url && <img src={a.image_url} alt="" loading="lazy" decoding="async" style={{width:"100%",height:"100%",objectFit:"cover"}} />}
+                          </div>
+                          <div style={{minWidth:0,flex:1}}>
+                            <div style={{fontSize:13,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{a.title}</div>
+                            <div style={{fontSize:11,color:"var(--text3)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
+                              {ref.series.emoji} {seriesLabel(ref.series.name, lang)}{isSet ? ` · ${t("calSetFigures", figures)}` : ` — ${ref.set.name}`}
+                            </div>
+                          </div>
+                          {canEdit && manual_ && (
+                            <button title="Quitar de este día" onClick={e=>{ e.stopPropagation(); onSetAnnounced!(ref.figureIds, null); }}
+                              style={{border:"none",background:"transparent",color:"#dc2626",fontSize:14,cursor:"pointer",padding:"2px 6px"}}>✕</button>
+                          )}
+                          <span style={{fontSize:12,color:"var(--text4)"}}>{isSet ? (open ? "▾" : "▸") : "›"}</span>
+                        </div>
+                        {open && (
+                          <div style={{margin:"6px 0 0 12px",display:"flex",flexDirection:"column",gap:4}}>
+                            {ref.set.figures.map(f => (
+                              <div key={f.id} onClick={()=>onOpenDetail(String(f.id))} style={{fontSize:12,padding:"6px 10px",borderRadius:8,background:"var(--bg2)",border:"1px solid var(--border)",cursor:"pointer"}}>{f.name}</div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {status === "ready" && totalFigures > 0 && !selectedDay && <div style={{fontSize:12,color:"var(--text4)",textAlign:"center"}}>{t("calPickDay")}</div>}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -7573,6 +7900,7 @@ function MainApp() {
   const { favItems: newsItems, allItems: newsAllItems, maxId: newsMaxId, loaded: newsLoaded } = useAnnouncements(favourites, ownedReady);
   const [showNewsModal, setShowNewsModal] = useState(false);
   const [showNewsHistory, setShowNewsHistory] = useState(false);
+  const [showNewsCalendar, setShowNewsCalendar] = useState(false);
   const newsAutoChecked = useRef(false);
   useEffect(() => {
     if (newsLoaded && !newsAutoChecked.current) {
@@ -7688,6 +8016,20 @@ function MainApp() {
     if(gid) return {...s,groups:s.groups.map(g=>g.id===gid?{...g,sets:upd(g.sets)}:g)};
     return {...s,sets:upd(s.sets)};
   }));
+  // Puts figures on (or takes them off) a day of the news calendar. Admin only: it is stored in the catalogue.
+  const setFiguresAnnounced = (ids: number[], date: string|null) => {
+    if (date !== null && !isValidOwnedDate(date)) return;
+    const idSet = new Set(ids);
+    const mapSets = (sets: FigureSet[]) => sets.map(st => !st.figures.some(f => idSet.has(f.id)) ? st : {
+      ...st,
+      figures: st.figures.map(f => {
+        if (!idSet.has(f.id)) return f;
+        const nf = { ...f }; delete nf.announcedAt;
+        return date ? { ...nf, announcedAt: date } : nf;
+      }),
+    });
+    setData(d => d.map(s => ({ ...s, sets: mapSets(s.sets ?? []), groups: (s.groups ?? []).map(g => ({ ...g, sets: mapSets(g.sets ?? []) })) })));
+  };
   const deleteFigure = (sid:number,stid:number,fid:number,gid?:number) => setData(d=>d.map(s=>{ if(s.id!==sid) return s;
     const upd = (sets:FigureSet[]) => sets.map(st=>st.id===stid?{...st,figures:st.figures.filter(f=>f.id!==fid)}:st);
     if(gid) return {...s,groups:s.groups.map(g=>g.id===gid?{...g,sets:upd(g.sets)}:g)};
@@ -8608,8 +8950,9 @@ function MainApp() {
           <DragCtx.Provider value={{dragging:dragState, setDragging:setDragState}}>
             {appContent}
             {showChangelog && <ChangelogModal digests={digests} onClose={()=>{ localStorage.setItem("wcf_changelog_seen", String(latestId)); if (digests.length > 0) localStorage.setItem("wcf_digest_seen", String(digests[0].id)); setShowChangelog(false); }} />}
-            {showNewsModal && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onClose={closeNewsModal} />}
-            {showNewsHistory && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onClose={()=>setShowNewsHistory(false)} />}
+            {showNewsModal && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onOpenCalendar={()=>setShowNewsCalendar(true)} onClose={closeNewsModal} />}
+            {showNewsHistory && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onOpenCalendar={()=>setShowNewsCalendar(true)} onClose={()=>setShowNewsHistory(false)} />}
+            {showNewsCalendar && <NewsCalendarModal data={data} onSetAnnounced={isAdmin ? setFiguresAnnounced : undefined} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onClose={()=>setShowNewsCalendar(false)} />}
           </DragCtx.Provider>
           </OwnedMetaCtx.Provider>
           </NewFigureCtx.Provider>
