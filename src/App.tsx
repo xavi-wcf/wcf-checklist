@@ -5971,7 +5971,10 @@ function NewsCalendarModal({ data, onOpenDetail, onSetAnnounced, onClose }: { da
                           <div style={{minWidth:0,flex:1}}>
                             <div style={{fontSize:13,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{a.title}</div>
                             <div style={{fontSize:11,color:"var(--text3)",overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical"}}>
-                              {ref.series.emoji} {seriesLabel(ref.series.name, lang)}{ref.group ? ` — ${ref.group.name}` : ""}{isSet ? ` · ${t("calSetFigures", figures)}` : ` — ${ref.set.name}`}
+                              {(() => { const logo = ref.series.logoHeader || ref.series.logo; return logo
+                                ? <img src={logoThumb(logo)} onError={originalOnError(logo)} alt="" style={{height:14,maxWidth:64,objectFit:"contain",verticalAlign:"middle",marginRight:5}} />
+                                : <>{ref.series.emoji} </>; })()}
+                              {seriesLabel(ref.series.name, lang)}{ref.group ? ` — ${ref.group.name}` : ""}{isSet ? ` · ${t("calSetFigures", figures)}` : ref.group ? "" : ` — ${ref.set.name}`}
                             </div>
                           </div>
                           {canEdit && manual_ && (
