@@ -10,7 +10,7 @@ const CHANGELOG: { id: number; date: string; entries: ChangelogText }[] = [
     date: "2026-12-15",
     entries: {
       en: [
-        "📅 New: News calendar. Open the news (🎉) and tap “News calendar” to see everything that was announced, day by day and month by month. Tap a day to see its figures and open any of them",
+        "📅 New: Announcements calendar. Open the news (🎉) and tap “Announcements calendar” to see everything that was announced, day by day and month by month. Tap a day to see its figures and open any of them",
       ],
       es: [
         "📅 Novedad: Calendario de novedades. Abre las novedades (🎉) y pulsa «Calendario de novedades» para ver todo lo que se anunció, día a día y mes a mes. Toca un día para ver sus figuras y abrir cualquiera",
@@ -946,8 +946,9 @@ const T = {
     ja: (s: string) => `コレクターの${s}%が所持`,
     zh: (s: string) => `${s}% 的收藏家拥有`,
   },
-  calOpen:        { es: "Calendario de novedades", en: "News calendar", th: "ปฏิทินของใหม่", fr: "Calendrier des nouveautés", vi: "Lịch tin mới", ja: "新着カレンダー", zh: "新品日历" },
-  calTitle:       { es: "Calendario de novedades", en: "News calendar", th: "ปฏิทินของใหม่", fr: "Calendrier des nouveautés", vi: "Lịch tin mới", ja: "新着カレンダー", zh: "新品日历" },
+  supportMenuItem:{ es: "☕ Apoya WCF Checklist", en: "☕ Support WCF Checklist", th: "☕ สนับสนุน WCF Checklist", fr: "☕ Soutenir WCF Checklist", vi: "☕ Ủng hộ WCF Checklist", ja: "☕ WCF Checklistを応援", zh: "☕ 支持 WCF Checklist" },
+  calOpen:        { es: "Calendario de novedades", en: "Announcements calendar", th: "ปฏิทินของใหม่", fr: "Calendrier des nouveautés", vi: "Lịch tin mới", ja: "新着カレンダー", zh: "新品日历" },
+  calTitle:       { es: "Calendario de novedades", en: "Announcements calendar", th: "ปฏิทินของใหม่", fr: "Calendrier des nouveautés", vi: "Lịch tin mới", ja: "新着カレンダー", zh: "新品日历" },
   calMonthEmpty:  { es: "No hay novedades este mes", en: "Nothing announced this month", th: "เดือนนี้ไม่มีของใหม่", fr: "Aucune nouveauté ce mois-ci", vi: "Tháng này chưa có tin mới", ja: "今月の新着はありません", zh: "本月没有新品" },
   calPickDay:     { es: "Toca un día para ver qué se anunció", en: "Tap a day to see what was announced", th: "แตะวันที่เพื่อดูของใหม่", fr: "Touche un jour pour voir les nouveautés", vi: "Chạm vào một ngày để xem tin mới", ja: "日付をタップして新着を見る", zh: "点按日期查看当天新品" },
   calLoadError:   { es: "No se pudo cargar este mes", en: "Couldn't load this month", th: "โหลดเดือนนี้ไม่ได้", fr: "Impossible de charger ce mois", vi: "Không tải được tháng này", ja: "この月を読み込めませんでした", zh: "无法加载本月" },
@@ -5784,7 +5785,7 @@ function NewsCalendarModal({ data, onOpenDetail, onSetAnnounced, onClose }: { da
       .order("created_at", { ascending: true }).limit(2000)
       .then(({ data: r, error }) => {
         if (cancelled) return;
-        if (error || !r) { console.error("News calendar load error:", error); setStatus("failed"); return; }
+        if (error || !r) { console.error("Announcements calendar load error:", error); setStatus("failed"); return; }
         cache.current.set(key, r as Announcement[]);
         setRows(r as Announcement[]); setStatus("ready");
       });
@@ -5847,14 +5848,14 @@ function NewsCalendarModal({ data, onOpenDetail, onSetAnnounced, onClose }: { da
     const matcher = buildSearchMatcher(pickQuery);
     if (!matcher) return [];
     const onDay = new Set((byDay.get(selectedDay ?? "") ?? []).flatMap(i => i.ref.kind === "figure" ? i.ref.figureIds : []));
-    const out: { fig: Figure; set: FigureSet; series: Series }[] = [];
-    const scan = (series: Series, sets: FigureSet[] | undefined) => {
+    const out: { fig: Figure; set: FigureSet; series: Series; group?: FigureGroup }[] = [];
+    const scan = (series: Series, sets: FigureSet[] | undefined, group?: FigureGroup) => {
       for (const set of sets ?? []) for (const fig of set.figures ?? []) {
         if (out.length >= 40 || onDay.has(fig.id)) continue;
-        if (matcher(`${fig.name} ${series.name} ${set.name} ${fig.tags ?? ""}`.toLowerCase(), fig.name.toLowerCase())) out.push({ fig, set, series });
+        if (matcher(`${fig.name} ${series.name} ${group?.name ?? ""} ${set.name} ${fig.tags ?? ""}`.toLowerCase(), fig.name.toLowerCase())) out.push({ fig, set, series, group });
       }
     };
-    for (const series of data) { scan(series, series.sets); for (const g of series.groups ?? []) scan(series, g.sets); }
+    for (const series of data) { scan(series, series.sets); for (const g of series.groups ?? []) scan(series, g.sets, g); }
     return out;
   }, [picking, pickQuery, data, byDay, selectedDay]);
 
@@ -5941,7 +5942,7 @@ function NewsCalendarModal({ data, onOpenDetail, onSetAnnounced, onClose }: { da
                             <input type="checkbox" checked={picked.has(r.fig.id)} onChange={()=>setPicked(p=>{ const n=new Set(p); n.has(r.fig.id)?n.delete(r.fig.id):n.add(r.fig.id); return n; })} />
                             <span style={{flex:1,minWidth:0}}>
                               <b>{r.fig.name}</b>
-                              <span style={{color:"#6b7280"}}> · {seriesLabel(r.series.name, lang)} — {r.set.name}</span>
+                              <span style={{color:"#6b7280"}}> · {seriesLabel(r.series.name, lang)}{r.group ? ` — ${r.group.name}` : ""} — {r.set.name}</span>
                               {r.fig.announcedAt && <span style={{color:"#92400e"}}> · 📅 {r.fig.announcedAt}</span>}
                             </span>
                           </label>
@@ -5969,8 +5970,8 @@ function NewsCalendarModal({ data, onOpenDetail, onSetAnnounced, onClose }: { da
                           </div>
                           <div style={{minWidth:0,flex:1}}>
                             <div style={{fontSize:13,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{a.title}</div>
-                            <div style={{fontSize:11,color:"var(--text3)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
-                              {ref.series.emoji} {seriesLabel(ref.series.name, lang)}{isSet ? ` · ${t("calSetFigures", figures)}` : ` — ${ref.set.name}`}
+                            <div style={{fontSize:11,color:"var(--text3)",overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical"}}>
+                              {ref.series.emoji} {seriesLabel(ref.series.name, lang)}{ref.group ? ` — ${ref.group.name}` : ""}{isSet ? ` · ${t("calSetFigures", figures)}` : ` — ${ref.set.name}`}
                             </div>
                           </div>
                           {canEdit && manual_ && (
@@ -8277,8 +8278,12 @@ function MainApp() {
             }}
             style={{background:"rgba(255,255,255,0.15)",border:"1px solid rgba(255,255,255,0.4)",borderRadius:7,padding:"4px 7px",cursor:"pointer",fontSize:12}} title={t("installBtn")}>📲</button>
         )}
-        <button onClick={()=>window.open("https://ko-fi.com/wcf_checklist","_blank")}
-          style={{background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.3)",borderRadius:7,padding:"4px 7px",cursor:"pointer",fontSize:12}} title="Support WCF Checklist">☕</button>
+        <button onClick={()=>setShowNewsCalendar(true)}
+          style={{background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.3)",borderRadius:7,padding:"4px 7px",cursor:"pointer",fontSize:12}} title={t("calOpen")}>📅</button>
+        {!user && (
+          <button onClick={()=>window.open("https://ko-fi.com/wcf_checklist","_blank")}
+            style={{background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.3)",borderRadius:7,padding:"4px 7px",cursor:"pointer",fontSize:12}} title="Support WCF Checklist">☕</button>
+        )}
         {user ? (
           <div style={{position:"relative"}}>
             <button onClick={()=>setShowUserMenu(m=>!m)} title={user.name ?? user.email ?? ""}
@@ -8351,6 +8356,12 @@ function MainApp() {
                     )}
                   </div>
                 )}
+                <a href="https://ko-fi.com/wcf_checklist" target="_blank" rel="noopener noreferrer" onClick={()=>setShowUserMenu(false)}
+                  style={{display:"flex",alignItems:"center",gap:8,padding:"10px 14px",cursor:"pointer",fontSize:13,color:"var(--text)",whiteSpace:"nowrap",textAlign:"left",textDecoration:"none"}}
+                  onMouseEnter={e=>e.currentTarget.style.background="var(--bg2)"}
+                  onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                  {t("supportMenuItem")}
+                </a>
                 <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" onClick={()=>setShowUserMenu(false)}
                   style={{display:"flex",alignItems:"center",gap:8,padding:"10px 14px",cursor:"pointer",fontSize:13,color:"var(--text)",whiteSpace:"nowrap",textAlign:"left",textDecoration:"none"}}
                   onMouseEnter={e=>e.currentTarget.style.background="var(--bg2)"}
