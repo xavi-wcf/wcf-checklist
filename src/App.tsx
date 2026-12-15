@@ -10,25 +10,25 @@ const CHANGELOG: { id: number; date: string; entries: ChangelogText }[] = [
     date: "2026-12-15",
     entries: {
       en: [
-        "📅 New: Announcements calendar. Open the news (🎉) and tap “Announcements calendar” to see everything that was announced, day by day and month by month. Tap a day to see its figures and open any of them",
+        "📅 New: Announcements calendar. Tap the 📅 button at the top to see everything that was announced, day by day and month by month. Tap a day to see its figures and open any of them",
       ],
       es: [
-        "📅 Novedad: Calendario de novedades. Abre las novedades (🎉) y pulsa «Calendario de novedades» para ver todo lo que se anunció, día a día y mes a mes. Toca un día para ver sus figuras y abrir cualquiera",
+        "📅 Novedad: Calendario de novedades. Pulsa el botón 📅 de arriba para ver todo lo que se anunció, día a día y mes a mes. Toca un día para ver sus figuras y abrir cualquiera",
       ],
       fr: [
-        "📅 Nouveau : Calendrier des nouveautés. Ouvre les nouveautés (🎉) et touche « Calendrier des nouveautés » pour voir tout ce qui a été annoncé, jour par jour et mois par mois. Touche un jour pour voir ses figurines et ouvrir celle de ton choix",
+        "📅 Nouveau : Calendrier des nouveautés. Touche le bouton 📅 en haut pour voir tout ce qui a été annoncé, jour par jour et mois par mois. Touche un jour pour voir ses figurines et ouvrir celle de ton choix",
       ],
       ja: [
-        "📅 新機能：新着カレンダー。新着（🎉）を開いて「新着カレンダー」をタップすると、発表されたものを日ごと・月ごとに確認できます。日付をタップするとその日のフィギュアが表示され、タップして詳細を開けます",
+        "📅 新機能：新着カレンダー。上部の 📅 ボタンをタップすると、発表されたものを日ごと・月ごとに確認できます。日付をタップするとその日のフィギュアが表示され、タップして詳細を開けます",
       ],
       zh: [
-        "📅 新功能：新品日历。打开新品（🎉）并点击「新品日历」，即可按天、按月查看所有已发布的新品。点按某一天可查看当天的人偶并打开详情",
+        "📅 新功能：新品日历。点击顶部的 📅 按钮，即可按天、按月查看所有已发布的新品。点按某一天可查看当天的人偶并打开详情",
       ],
       th: [
-        "📅 ใหม่: ปฏิทินของใหม่ เปิดของใหม่ (🎉) แล้วแตะ “ปฏิทินของใหม่” เพื่อดูทุกอย่างที่ประกาศไว้ ทีละวันและทีละเดือน แตะวันที่เพื่อดูฟิกเกอร์ของวันนั้นและเปิดรายละเอียดได้",
+        "📅 ใหม่: ปฏิทินของใหม่ แตะปุ่ม 📅 ด้านบนเพื่อดูทุกอย่างที่ประกาศไว้ ทีละวันและทีละเดือน แตะวันที่เพื่อดูฟิกเกอร์ของวันนั้นและเปิดรายละเอียดได้",
       ],
       vi: [
-        "📅 Mới: Lịch tin mới. Mở tin mới (🎉) và chạm “Lịch tin mới” để xem mọi thứ đã được thông báo, theo từng ngày và từng tháng. Chạm vào một ngày để xem các nhân vật và mở chi tiết",
+        "📅 Mới: Lịch tin mới. Chạm nút 📅 ở trên cùng để xem mọi thứ đã được thông báo, theo từng ngày và từng tháng. Chạm vào một ngày để xem các nhân vật và mở chi tiết",
       ],
     },
   },
