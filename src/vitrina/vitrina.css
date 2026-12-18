@@ -111,3 +111,13 @@
 .vit-custom label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--vmut);flex-direction:row!important}
 .vit-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:13px;color:var(--vink)!important;font-weight:600!important;cursor:pointer}
 .vit-check input{width:18px!important;height:18px;flex:none;accent-color:var(--vacc)}
+
+/* Contenedores semitransparentes + slots bloqueados dentro */
+.vit-tile.container .vit-body img{opacity:.45}
+.vit-tile{z-index:4}
+.vit-tile.container{z-index:2}
+.vit-preview{z-index:5}
+.vit-cell.off{z-index:3}
+.vit-cblock{z-index:3;pointer-events:none;margin:3px 2px 10px;border-radius:8px;border:1px solid #ff4d5766;background:repeating-linear-gradient(45deg,#ff4d5740 0 6px,transparent 6px 12px)}
+.vit.offmode .vit-tile.container{pointer-events:none}
+.vit.offmode .vit-cell{z-index:3}

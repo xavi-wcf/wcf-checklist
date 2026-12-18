@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useVitrina, type CatSeries } from './useVitrina';
-import { canPlace, evictOutOfBounds, firstFit, isContainer, key, moveContainer, occupancy, sizeOf, type PlaceResult } from './grid';
+import { canPlace, containerBlocked, evictOutOfBounds, firstFit, isContainer, key, moveContainer, occupancy, sizeOf, type PlaceResult } from './grid';
 import { isExtra, type CatalogFigure, type Extra, type Layout, type Size, type Status } from './types';
 import './vitrina.css';
 
@@ -262,7 +262,18 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
   const toggleOff = (sid: string, r: number, c: number) => {
     if (!offMode) return;
     const k = key(r, c);
-    if (occupancy(layout, sid)[k]) return;
+    if (occupancy(layout, sid, undefined, 'normal')[k]) return; // hay una figura encima
+    const cid = occupancy(layout, sid, undefined, 'container')[k];
+    if (cid) {
+      // slot dentro de un contenedor: el bloqueo se guarda relativo al contenedor y se mueve con él
+      const p = layout.placements[cid];
+      const rel = `${r - p.r},${c - p.c}`;
+      update(l => {
+        const cur = l.blocked[cid] ?? [];
+        return { ...l, blocked: { ...l.blocked, [cid]: cur.includes(rel) ? cur.filter(x => x !== rel) : [...cur, rel] } };
+      });
+      return;
+    }
     update(l => ({
       ...l,
       shelves: l.shelves.map(s => (s.id === sid ? { ...s, off: s.off.includes(k) ? s.off.filter(x => x !== k) : [...s.off, k] } : s)),
@@ -485,7 +496,8 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
             const placed = Object.entries(layout.placements)
               .filter(([id, p]) => p.s === s.id && catalog.has(id))
               .sort(([a], [b]) => Number(isContainer(layout, b)) - Number(isContainer(layout, a)));
-            const usable = s.rows * s.cols - s.off.length;
+            const cb = containerBlocked(layout, s.id);
+            const usable = s.rows * s.cols - s.off.length - Object.keys(cb).length;
             const used = Object.keys(occ).length;
             return (
               <article key={s.id} className="vit-shelf">
@@ -513,7 +525,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                   </button>
                   <div className="vit-stats">
                     Ocupados <b>{used}</b> de {usable} slots · libres <b>{usable - used}</b> · {placed.length} figuras
-                    {s.off.length ? ` · ${s.off.length} no usables` : ''}
+                    {s.off.length + Object.keys(cb).length ? ` · ${s.off.length + Object.keys(cb).length} no usables` : ''}
                   </div>
                 </div>
                 <div className="vit-wrap">
@@ -571,6 +583,10 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                           {(w > 1 || h > 1) && <small className="vit-tag">{w}×{h}</small>}
                         </div>
                       );
+                    })}
+                    {Object.keys(cb).map(k => {
+                      const [r, c] = k.split(',').map(Number);
+                      return <div key={`cb${k}`} className="vit-cblock" style={{ gridRow: s.rows - r + 1, gridColumn: c + 1 }} />;
                     })}
                     {preview?.s === s.id && <div className={`vit-preview${preview.ok ? '' : ' bad'}`} style={{ gridRow: preview.row, gridColumn: preview.col }} />}
                   </div>

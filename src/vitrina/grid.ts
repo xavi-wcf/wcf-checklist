@@ -24,6 +24,21 @@ export function occupancy(l: Layout, sid: string, exclude?: string, kind: Kind =
   return m;
 }
 
+/** Slots bloqueados dentro de los contenedores de una balda: "fila,col" absoluto -> id del contenedor. */
+export function containerBlocked(l: Layout, sid: string): Record<string, string> {
+  const m: Record<string, string> = {};
+  for (const cid of l.containers) {
+    const p = l.placements[cid];
+    if (!p || p.s !== sid) continue;
+    const [w, h] = sizeOf(l, cid);
+    for (const rel of l.blocked[cid] ?? []) {
+      const [dr, dc] = rel.split(',').map(Number);
+      if (dr < h && dc < w) m[key(p.r + dr, p.c + dc)] = cid;
+    }
+  }
+  return m;
+}
+
 /**
  * Figura normal: no puede chocar con otras figuras normales (sí puede ir dentro de un contenedor).
  * Contenedor: no puede chocar con otros contenedores (las figuras normales que cubra quedan "dentro").
@@ -36,10 +51,11 @@ export function canPlace(l: Layout, sid: string, id: string, r: number, c: numbe
   if (r + h - 1 > s.rows) return { ok: false, why: h > 1 ? 'height' : 'bounds' };
   const cont = asContainer ?? isContainer(l, id);
   const occ = occupancy(l, sid, id, cont ? 'container' : 'normal');
+  const cb = cont ? {} : containerBlocked(l, sid);
   for (let y = r; y < r + h; y++)
     for (let x = c; x < c + w; x++) {
       const k = key(y, x);
-      if (s.off.includes(k)) return { ok: false, why: 'off' };
+      if (s.off.includes(k) || cb[k]) return { ok: false, why: 'off' };
       if (occ[k]) return { ok: false, why: 'collision', blocker: occ[k] };
     }
   return { ok: true };
