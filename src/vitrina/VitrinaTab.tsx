@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useVitrina, type CatSeries } from './useVitrina';
 import { canPlace, evictOutOfBounds, firstFit, key, occupancy, sizeOf, type PlaceResult } from './grid';
@@ -303,8 +303,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
     setMenu(null);
   };
 
-  const saveExtra = (e: FormEvent) => {
-    e.preventDefault();
+  const saveExtra = () => {
     if (!extraForm || !extraForm.name.trim()) return;
     const id = extraForm.id;
     const item: Extra = { id, name: extraForm.name.trim(), brand: extraForm.brand.trim(), image: extraForm.image };
@@ -582,12 +581,12 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
 
       {extraForm && (
         <div className="vit-modal-bg" onPointerDown={e => e.target === e.currentTarget && setExtraForm(null)}>
-          <form className="vit-modal" onSubmit={saveExtra}>
+          <div className="vit-modal" role="dialog" aria-label="Figura extra">
             <h4>{extraForm.isNew ? 'Nueva figura extra' : 'Editar figura extra'}</h4>
             <p className="vit-note">Solo existe en tu vitrina: no se añade al catálogo de WCF Checklist ni a tu colección.</p>
             <label>
               Nombre
-              <input required autoFocus value={extraForm.name} onChange={e => setExtraForm({ ...extraForm, name: e.target.value })} placeholder="Ej.: Goku Grandista" />
+              <input autoFocus value={extraForm.name} onChange={e => setExtraForm({ ...extraForm, name: e.target.value })} placeholder="Ej.: Goku Grandista" />
             </label>
             <label>
               Tipo o marca <span>(opcional)</span>
@@ -621,11 +620,11 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
               <button type="button" onClick={() => setExtraForm(null)}>
                 Cancelar
               </button>
-              <button type="submit" className="on" disabled={!extraForm.name.trim()}>
+              <button type="button" className="on" disabled={!extraForm.name.trim()} onClick={saveExtra}>
                 Guardar
               </button>
             </div>
-          </form>
+          </div>
         </div>
       )}
 
