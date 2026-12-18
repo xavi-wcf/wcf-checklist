@@ -492,13 +492,17 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
 
         <section className="vit-cab">
           {layout.shelves.map(s => {
-            const occ = occupancy(layout, s.id);
+            // Solo cuentan como ocupados los slots con una figura normal encima: el área libre
+            // dentro de un contenedor sigue siendo espacio disponible.
+            const occ = occupancy(layout, s.id, undefined, 'normal');
             const placed = Object.entries(layout.placements)
               .filter(([id, p]) => p.s === s.id && catalog.has(id))
               .sort(([a], [b]) => Number(isContainer(layout, b)) - Number(isContainer(layout, a)));
             const cb = containerBlocked(layout, s.id);
-            const usable = s.rows * s.cols - s.off.length - Object.keys(cb).length;
+            const total = s.rows * s.cols;
+            const blockedN = s.off.length + Object.keys(cb).length;
             const used = Object.keys(occ).length;
+            const free = Math.max(0, total - used - blockedN);
             return (
               <article key={s.id} className="vit-shelf">
                 <div className="vit-led" />
@@ -524,8 +528,8 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                     {confirmDel === s.id ? '¿Seguro? Pulsa otra vez' : 'Eliminar balda'}
                   </button>
                   <div className="vit-stats">
-                    Ocupados <b>{used}</b> de {usable} slots · libres <b>{usable - used}</b> · {placed.length} figuras
-                    {s.off.length + Object.keys(cb).length ? ` · ${s.off.length + Object.keys(cb).length} no usables` : ''}
+                    Ocupados <b>{used}</b> de {total} slots · libres <b>{free}</b> · {placed.length} figuras
+                    {blockedN ? ` · ${blockedN} no usables` : ''}
                   </div>
                 </div>
                 <div className="vit-wrap">
