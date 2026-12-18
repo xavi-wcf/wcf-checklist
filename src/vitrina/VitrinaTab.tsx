@@ -18,7 +18,7 @@ type Props = {
   /** El ImageUploader de la app (recorte + subida a R2), para la foto de las figuras extra */
   renderImageUploader?: (currentUrl: string, onUploaded: (url: string) => void) => ReactNode;
 };
-type ExtraForm = { id?: string; name: string; brand: string; image: string; size: Size };
+type ExtraForm = { id: string; isNew: boolean; name: string; brand: string; image: string; size: Size };
 type Filter = 'all' | Status | 'extra';
 type Target = { kind: 'cell'; s: string; r: number; c: number; res: PlaceResult } | { kind: 'pool' } | null;
 type Preview = { s: string; row: string; col: string; ok: boolean } | null;
@@ -295,14 +295,18 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
 
   const openExtraForm = (id?: string) => {
     const x = id ? layout.extras.find(e => e.id === id) : undefined;
-    setExtraForm(x ? { id: x.id, name: x.name, brand: x.brand, image: x.image, size: sizeOf(layout, x.id) } : { name: '', brand: '', image: '', size: [1, 1] });
+    setExtraForm(
+      x
+        ? { id: x.id, isNew: false, name: x.name, brand: x.brand, image: x.image, size: sizeOf(layout, x.id) }
+        : { id: `x-${Date.now()}`, isNew: true, name: '', brand: '', image: '', size: [1, 1] },
+    );
     setMenu(null);
   };
 
   const saveExtra = (e: FormEvent) => {
     e.preventDefault();
     if (!extraForm || !extraForm.name.trim()) return;
-    const id = extraForm.id ?? `x-${Date.now()}`;
+    const id = extraForm.id;
     const item: Extra = { id, name: extraForm.name.trim(), brand: extraForm.brand.trim(), image: extraForm.image };
     let size = extraForm.size;
     const p = layout.placements[id];
@@ -311,13 +315,23 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
       setToast({ msg: 'Guardada, pero con el tamaño nuevo no cabía en su sitio: se mantiene el anterior' });
     }
     update(l => {
-      const extras = extraForm.id ? l.extras.map(x => (x.id === id ? item : x)) : [...l.extras, item];
+      const exists = l.extras.some(x => x.id === id);
+      // si la foto terminó de subirse después de guardar, no la pisamos con una vacía
+      const prev = l.extras.find(x => x.id === id);
+      if (prev && !item.image && prev.image) item.image = prev.image;
+      const extras = exists ? l.extras.map(x => (x.id === id ? item : x)) : [...l.extras, item];
       const sizes = { ...l.sizes };
       if (size[0] === 1 && size[1] === 1) delete sizes[id];
       else sizes[id] = size;
       return { ...l, extras, sizes };
     });
     setExtraForm(null);
+  };
+
+  // La subida puede acabar después de pulsar Guardar: la foto se aplica igualmente a la figura
+  const onExtraImage = (id: string, url: string) => {
+    setExtraForm(f => (f && f.id === id ? { ...f, image: url } : f));
+    update(l => (l.extras.some(x => x.id === id) ? { ...l, extras: l.extras.map(x => (x.id === id ? { ...x, image: url } : x)) } : l));
   };
 
   const deleteExtra = (id: string) => {
@@ -569,7 +583,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
       {extraForm && (
         <div className="vit-modal-bg" onPointerDown={e => e.target === e.currentTarget && setExtraForm(null)}>
           <form className="vit-modal" onSubmit={saveExtra}>
-            <h4>{extraForm.id ? 'Editar figura extra' : 'Nueva figura extra'}</h4>
+            <h4>{extraForm.isNew ? 'Nueva figura extra' : 'Editar figura extra'}</h4>
             <p className="vit-note">Solo existe en tu vitrina: no se añade al catálogo de WCF Checklist ni a tu colección.</p>
             <label>
               Nombre
@@ -594,7 +608,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
             </label>
             <div className="vit-upl">
               {renderImageUploader ? (
-                renderImageUploader(extraForm.image, url => setExtraForm(f => (f ? { ...f, image: url } : f)))
+                renderImageUploader(extraForm.image, url => onExtraImage(extraForm.id, url))
               ) : (
                 <label>
                   URL de la foto
@@ -602,6 +616,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                 </label>
               )}
             </div>
+            <p className="vit-note">{extraForm.image ? 'Foto lista ✓' : 'Sin foto todavía. Espera a que se vea la miniatura antes de guardar.'}</p>
             <div className="vit-row">
               <button type="button" onClick={() => setExtraForm(null)}>
                 Cancelar
