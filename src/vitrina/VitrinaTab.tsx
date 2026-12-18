@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useVitrina } from './useVitrina';
+import { useVitrina, type CatSeries } from './useVitrina';
 import { canPlace, evictOutOfBounds, firstFit, key, occupancy, sizeOf, type PlaceResult } from './grid';
 import type { CatalogFigure, Layout, Size, Status } from './types';
 import './vitrina.css';
@@ -8,13 +8,13 @@ import './vitrina.css';
 const SIZES: Size[] = [[1, 1], [2, 1], [3, 1], [1, 2], [2, 2], [3, 2]];
 const POOL_LIMIT = 300;
 
-type Props = { supabase: SupabaseClient; userId: string };
+type Props = { supabase: SupabaseClient; userId: string; data: CatSeries[]; owned: Set<number>; wishlist: Set<number> };
 type Target = { kind: 'cell'; s: string; r: number; c: number; res: PlaceResult } | { kind: 'pool' } | null;
 type Preview = { s: string; row: string; col: string; ok: boolean } | null;
 type Drag = { id: string; x: number; y: number; moved: boolean; target: Target; el: HTMLElement };
 
-export default function VitrinaTab({ supabase, userId }: Props) {
-  const { loading, error, catalog, status, layout, setLayout, save } = useVitrina(supabase, userId);
+export default function VitrinaTab({ supabase, userId, data, owned, wishlist }: Props) {
+  const { loading, error, catalog, status, layout, setLayout, save } = useVitrina(supabase, userId, data, owned, wishlist);
 
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<'all' | Status>('all');
