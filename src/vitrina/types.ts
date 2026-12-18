@@ -10,8 +10,13 @@ export type Placement = { s: string; r: number; c: number }; // balda, fila, col
 
 export type Size = [w: number, h: number];
 
+/** Figura que no es WCF: solo existe en la vitrina (no está en el catálogo ni en la colección). */
+export type Extra = { id: string; name: string; image: string; brand: string };
+export const isExtra = (id: string) => id.startsWith('x-');
+
 export type Layout = {
   shelves: Shelf[];
+  extras: Extra[];
   placements: Record<string, Placement>; // figureId -> posición
   sizes: Record<string, Size>; // figureId -> [ancho, alto]; por defecto 1×1
 };
@@ -28,6 +33,7 @@ export type Status = 'owned' | 'wishlist';
 
 export const emptyLayout = (): Layout => ({
   shelves: [{ id: 'b1', name: 'Balda 1', rows: 4, cols: 15, off: [] }],
+  extras: [],
   placements: {},
   sizes: {},
 });

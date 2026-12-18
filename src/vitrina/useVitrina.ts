@@ -21,6 +21,8 @@ function flattenCatalog(data: CatSeries[]): Map<string, CatalogFigure> {
   return out;
 }
 
+export const EXTRA_FRANCHISE = 'Figuras extra';
+
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 export function useVitrina(
@@ -30,17 +32,26 @@ export function useVitrina(
   owned: Set<number>,
   wishlist: Set<number>,
 ) {
-  const catalog = useMemo(() => flattenCatalog(data), [data]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [layout, setLayout] = useState<Layout | null>(null);
+
+  const wcfCatalog = useMemo(() => flattenCatalog(data), [data]);
+  const extras = layout?.extras;
+  // Catálogo = figuras WCF + extras de la vitrina (las extras siempre cuentan como "en posesión")
+  const catalog = useMemo(() => {
+    const m = new Map(wcfCatalog);
+    for (const x of extras ?? [])
+      m.set(x.id, { id: x.id, name: x.name, image: x.image, franchise: EXTRA_FRANCHISE, set: x.brand || 'Figura extra' });
+    return m;
+  }, [wcfCatalog, extras]);
   const status = useMemo(() => {
     const st = new Map<string, Status>();
     wishlist.forEach(id => st.set(String(id), 'wishlist'));
     owned.forEach(id => st.set(String(id), 'owned')); // posesión gana
+    for (const x of extras ?? []) st.set(x.id, 'owned');
     return st;
-  }, [owned, wishlist]);
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [layout, setLayout] = useState<Layout | null>(null);
+  }, [owned, wishlist, extras]);
   const [save, setSave] = useState<SaveState>('idle');
   const loaded = useRef(false);
   const [nonce, setNonce] = useState(0);
@@ -58,7 +69,7 @@ export function useVitrina(
       if (error) setError(error.message);
       else {
         const l = (row?.layout as Layout | undefined) ?? emptyLayout();
-        setLayout({ shelves: l.shelves ?? [], placements: l.placements ?? {}, sizes: l.sizes ?? {} });
+        setLayout({ shelves: l.shelves ?? [], extras: l.extras ?? [], placements: l.placements ?? {}, sizes: l.sizes ?? {} });
       }
       setLoading(false);
     })();

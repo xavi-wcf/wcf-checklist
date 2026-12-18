@@ -8858,6 +8858,7 @@ function MainApp() {
         {activeTab==="vitrina" && isAdmin && user && <VitrinaTab
           supabase={supabase} userId={user.id}
           data={data} owned={owned} wishlist={wishlist}
+          renderImageUploader={(cur,onUp)=><ImageUploader apiKey="" currentUrl={cur} onUploaded={onUp} label="Foto" aspectRatio={1} />}
         />}
 
       </div>
@@ -8972,7 +8973,8 @@ function MainApp() {
           <DragCtx.Provider value={{dragging:dragState, setDragging:setDragState}}>
             {vitrinaWindow && ready && isAdmin && user
               ? <div style={{position:"fixed",inset:0,overflow:"auto",background:"#0c0c0e",zIndex:100}}>
-                  <VitrinaTab supabase={supabase} userId={user.id} data={data} owned={owned} wishlist={wishlist} standalone />
+                  <VitrinaTab supabase={supabase} userId={user.id} data={data} owned={owned} wishlist={wishlist} standalone
+                    renderImageUploader={(cur,onUp)=><ImageUploader apiKey="" currentUrl={cur} onUploaded={onUp} label="Foto" aspectRatio={1} />} />
                 </div>
               : appContent}
             {!vitrinaWindow && showChangelog && <ChangelogModal digests={digests} onClose={()=>{ localStorage.setItem("wcf_changelog_seen", String(latestId)); if (digests.length > 0) localStorage.setItem("wcf_digest_seen", String(digests[0].id)); setShowChangelog(false); }} />}

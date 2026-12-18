@@ -88,3 +88,15 @@
 .vit-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1416;border:1px solid var(--vbad);color:#ffd9db;padding:10px 16px;border-radius:12px;font-weight:700;z-index:1001;max-width:90vw;pointer-events:none}
 .vit-toast.ok{background:#12261b;border-color:var(--vok);color:#d6f7e3}
 @media (prefers-reduced-motion:reduce){.vit *{transition:none!important}}
+
+/* Figuras extra */
+.vit-chip .sz em.x{color:#7cc4ff}
+.vit-badge.extra{left:auto;right:4px;top:auto;bottom:12px;background:#7cc4ff;color:#061522}
+.vit-modal-bg{position:fixed;inset:0;z-index:150;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+.vit-modal{background:#1d1d22;border:1px solid #3a3a42;border-radius:16px;padding:18px;width:min(420px,100%);max-height:calc(100vh - 32px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 40px #000c}
+.vit-modal h4{margin:0;font-size:18px}
+.vit-modal label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--vmut)}
+.vit-modal label span{font-weight:400}
+.vit-modal input,.vit-modal select{width:100%}
+.vit-upl{background:#fff;color:#222;border-radius:12px;padding:10px}
+.vit-row{display:flex;gap:8px;justify-content:flex-end}

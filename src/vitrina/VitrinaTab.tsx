@@ -1,23 +1,34 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useVitrina, type CatSeries } from './useVitrina';
 import { canPlace, evictOutOfBounds, firstFit, key, occupancy, sizeOf, type PlaceResult } from './grid';
-import type { CatalogFigure, Layout, Size, Status } from './types';
+import { isExtra, type CatalogFigure, type Extra, type Layout, type Size, type Status } from './types';
 import './vitrina.css';
 
 const SIZES: Size[] = [[1, 1], [2, 1], [3, 1], [1, 2], [2, 2], [3, 2]];
 const POOL_LIMIT = 300;
 
-type Props = { supabase: SupabaseClient; userId: string; data: CatSeries[]; owned: Set<number>; wishlist: Set<number>; standalone?: boolean };
+type Props = {
+  supabase: SupabaseClient;
+  userId: string;
+  data: CatSeries[];
+  owned: Set<number>;
+  wishlist: Set<number>;
+  standalone?: boolean;
+  /** El ImageUploader de la app (recorte + subida a R2), para la foto de las figuras extra */
+  renderImageUploader?: (currentUrl: string, onUploaded: (url: string) => void) => ReactNode;
+};
+type ExtraForm = { id?: string; name: string; brand: string; image: string; size: Size };
+type Filter = 'all' | Status | 'extra';
 type Target = { kind: 'cell'; s: string; r: number; c: number; res: PlaceResult } | { kind: 'pool' } | null;
 type Preview = { s: string; row: string; col: string; ok: boolean } | null;
 type Drag = { id: string; x: number; y: number; moved: boolean; target: Target; el: HTMLElement };
 
-export default function VitrinaTab({ supabase, userId, data, owned, wishlist, standalone }: Props) {
+export default function VitrinaTab({ supabase, userId, data, owned, wishlist, standalone, renderImageUploader }: Props) {
   const { loading, error, catalog, status, layout, setLayout, save, reload } = useVitrina(supabase, userId, data, owned, wishlist);
 
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState<'all' | Status>('all');
+  const [filter, setFilter] = useState<Filter>('all');
   const [franchise, setFranchise] = useState('');
   const [offMode, setOffMode] = useState(false);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -27,6 +38,8 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [elsewhere, setElsewhere] = useState(false);
+  const [extraForm, setExtraForm] = useState<ExtraForm | null>(null);
+  const [confirmExtraDel, setConfirmExtraDel] = useState(false);
 
   const ghostRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -103,6 +116,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
       if (!d.moved) {
         if (!cancel) {
           const b = d.el.getBoundingClientRect();
+          setConfirmExtraDel(false);
           setMenu({ id: d.id, x: b.left, y: b.bottom });
         }
         return;
@@ -177,7 +191,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
   const pool = available.filter(
     a =>
       !layout.placements[a.fig.id] &&
-      (filter === 'all' || a.st === filter) &&
+      (filter === 'all' || (filter === 'extra' ? isExtra(a.fig.id) : a.st === filter)) &&
       (!franchise || a.fig.franchise === franchise) &&
       matches(a.fig),
   );
@@ -279,6 +293,46 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
     });
   };
 
+  const openExtraForm = (id?: string) => {
+    const x = id ? layout.extras.find(e => e.id === id) : undefined;
+    setExtraForm(x ? { id: x.id, name: x.name, brand: x.brand, image: x.image, size: sizeOf(layout, x.id) } : { name: '', brand: '', image: '', size: [1, 1] });
+    setMenu(null);
+  };
+
+  const saveExtra = (e: FormEvent) => {
+    e.preventDefault();
+    if (!extraForm || !extraForm.name.trim()) return;
+    const id = extraForm.id ?? `x-${Date.now()}`;
+    const item: Extra = { id, name: extraForm.name.trim(), brand: extraForm.brand.trim(), image: extraForm.image };
+    let size = extraForm.size;
+    const p = layout.placements[id];
+    if (p && !canPlace(layout, p.s, id, p.r, p.c, size).ok) {
+      size = sizeOf(layout, id);
+      setToast({ msg: 'Guardada, pero con el tamaño nuevo no cabía en su sitio: se mantiene el anterior' });
+    }
+    update(l => {
+      const extras = extraForm.id ? l.extras.map(x => (x.id === id ? item : x)) : [...l.extras, item];
+      const sizes = { ...l.sizes };
+      if (size[0] === 1 && size[1] === 1) delete sizes[id];
+      else sizes[id] = size;
+      return { ...l, extras, sizes };
+    });
+    setExtraForm(null);
+  };
+
+  const deleteExtra = (id: string) => {
+    if (!confirmExtraDel) return setConfirmExtraDel(true);
+    setConfirmExtraDel(false);
+    update(l => {
+      const placements = { ...l.placements };
+      const sizes = { ...l.sizes };
+      delete placements[id];
+      delete sizes[id];
+      return { ...l, extras: l.extras.filter(x => x.id !== id), placements, sizes };
+    });
+    setMenu(null);
+  };
+
   const menuFig = menu && catalog.get(menu.id);
   const menuPos = menu
     ? {
@@ -331,10 +385,11 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
             Sin colocar <span>({pendingTotal})</span>
           </h3>
           <div className="vit-filters">
-            <select value={filter} onChange={e => setFilter(e.target.value as 'all' | Status)} aria-label="Estado">
+            <select value={filter} onChange={e => setFilter(e.target.value as Filter)} aria-label="Estado">
               <option value="all">Posesión y wishlist</option>
               <option value="owned">Solo en posesión</option>
               <option value="wishlist">Solo wishlist</option>
+              <option value="extra">Solo figuras extra</option>
             </select>
             <select value={franchise} onChange={e => setFranchise(e.target.value)} aria-label="Franquicia">
               <option value="">Todas las franquicias</option>
@@ -342,6 +397,9 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                 <option key={f}>{f}</option>
               ))}
             </select>
+            <button onClick={() => openExtraForm()} title="Figura que no es WCF: solo existe en la vitrina">
+              + Figura extra
+            </button>
           </div>
           <div className="vit-list">
             {pool.slice(0, POOL_LIMIT).map(({ fig, st }) => {
@@ -356,6 +414,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                   <span className="sz">
                     {w}×{h}
                     {st === 'wishlist' && <em>wish</em>}
+                    {isExtra(fig.id) && <em className="x">extra</em>}
                   </span>
                 </div>
               );
@@ -449,6 +508,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                           <div className="vit-body">{f.image ? <img src={f.image} alt={f.name} loading="lazy" draggable={false} /> : <b>{f.name}</b>}</div>
                           {st === 'wishlist' && <small className="vit-badge">wishlist</small>}
                           {st === 'gone' && <small className="vit-badge gone">fuera</small>}
+                          {isExtra(id) && <small className="vit-badge extra">extra</small>}
                           {(w > 1 || h > 1) && <small className="vit-tag">{w}×{h}</small>}
                         </div>
                       );
@@ -495,6 +555,62 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
           ) : (
             <button onClick={() => { autoPlace([menu.id]); setMenu(null); }}>Colocar en el primer hueco</button>
           )}
+          {isExtra(menu.id) && (
+            <>
+              <button onClick={() => openExtraForm(menu.id)}>Editar figura extra</button>
+              <button className={confirmExtraDel ? 'on' : ''} onClick={() => deleteExtra(menu.id)}>
+                {confirmExtraDel ? '¿Seguro? Pulsa otra vez' : 'Borrar figura extra'}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {extraForm && (
+        <div className="vit-modal-bg" onPointerDown={e => e.target === e.currentTarget && setExtraForm(null)}>
+          <form className="vit-modal" onSubmit={saveExtra}>
+            <h4>{extraForm.id ? 'Editar figura extra' : 'Nueva figura extra'}</h4>
+            <p className="vit-note">Solo existe en tu vitrina: no se añade al catálogo de WCF Checklist ni a tu colección.</p>
+            <label>
+              Nombre
+              <input required autoFocus value={extraForm.name} onChange={e => setExtraForm({ ...extraForm, name: e.target.value })} placeholder="Ej.: Goku Grandista" />
+            </label>
+            <label>
+              Tipo o marca <span>(opcional)</span>
+              <input value={extraForm.brand} onChange={e => setExtraForm({ ...extraForm, brand: e.target.value })} placeholder="Ej.: Banpresto, SH Figuarts" />
+            </label>
+            <label>
+              Tamaño
+              <select
+                value={`${extraForm.size[0]}x${extraForm.size[1]}`}
+                onChange={e => setExtraForm({ ...extraForm, size: e.target.value.split('x').map(Number) as Size })}
+              >
+                {SIZES.map(([w, h]) => (
+                  <option key={`${w}x${h}`} value={`${w}x${h}`}>
+                    {w}×{h}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="vit-upl">
+              {renderImageUploader ? (
+                renderImageUploader(extraForm.image, url => setExtraForm(f => (f ? { ...f, image: url } : f)))
+              ) : (
+                <label>
+                  URL de la foto
+                  <input value={extraForm.image} onChange={e => setExtraForm({ ...extraForm, image: e.target.value })} />
+                </label>
+              )}
+            </div>
+            <div className="vit-row">
+              <button type="button" onClick={() => setExtraForm(null)}>
+                Cancelar
+              </button>
+              <button type="submit" className="on" disabled={!extraForm.name.trim()}>
+                Guardar
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
