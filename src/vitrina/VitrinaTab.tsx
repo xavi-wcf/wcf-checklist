@@ -8,13 +8,13 @@ import './vitrina.css';
 const SIZES: Size[] = [[1, 1], [2, 1], [3, 1], [1, 2], [2, 2], [3, 2]];
 const POOL_LIMIT = 300;
 
-type Props = { supabase: SupabaseClient; userId: string; data: CatSeries[]; owned: Set<number>; wishlist: Set<number> };
+type Props = { supabase: SupabaseClient; userId: string; data: CatSeries[]; owned: Set<number>; wishlist: Set<number>; standalone?: boolean };
 type Target = { kind: 'cell'; s: string; r: number; c: number; res: PlaceResult } | { kind: 'pool' } | null;
 type Preview = { s: string; row: string; col: string; ok: boolean } | null;
 type Drag = { id: string; x: number; y: number; moved: boolean; target: Target; el: HTMLElement };
 
-export default function VitrinaTab({ supabase, userId, data, owned, wishlist }: Props) {
-  const { loading, error, catalog, status, layout, setLayout, save } = useVitrina(supabase, userId, data, owned, wishlist);
+export default function VitrinaTab({ supabase, userId, data, owned, wishlist, standalone }: Props) {
+  const { loading, error, catalog, status, layout, setLayout, save, reload } = useVitrina(supabase, userId, data, owned, wishlist);
 
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<'all' | Status>('all');
@@ -26,6 +26,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist }: 
   const [overPool, setOverPool] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
+  const [elsewhere, setElsewhere] = useState(false);
 
   const ghostRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -160,6 +161,14 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist }: 
   );
   const franchises = useMemo(() => [...new Set(available.map(a => a.fig.franchise))].sort(), [available]);
 
+  if (elsewhere)
+    return (
+      <div className="vit vit-msg">
+        La vitrina está abierta en otra ventana.
+        <br />
+        <button onClick={() => { setElsewhere(false); reload(); }}>Mostrarla aquí</button>
+      </div>
+    );
   if (loading) return <div className="vit vit-msg">Cargando vitrina…</div>;
   if (error || !layout) return <div className="vit vit-msg">Error al cargar: {error ?? 'sin datos'}</div>;
 
@@ -280,7 +289,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist }: 
   const dragFig = draggingId ? catalog.get(draggingId) : undefined;
 
   return (
-    <div className={`vit${draggingId ? ' dragging' : ''}${offMode ? ' offmode' : ''}`}>
+    <div className={`vit${standalone ? ' standalone' : ''}${draggingId ? ' dragging' : ''}${offMode ? ' offmode' : ''}`}>
       <header className="vit-head">
         <h2>
           Mi vitrina <small>Solo admin · {save === 'saving' ? 'guardando…' : save === 'saved' ? 'guardado' : save === 'error' ? 'error al guardar' : ''}</small>
@@ -294,6 +303,18 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist }: 
             Colocar las de la lista
           </button>
           <button onClick={addShelf}>+ Balda</button>
+          {!standalone && (
+            <button
+              onClick={() => {
+                const w = window.open(`${window.location.origin}/?vista=vitrina`, 'wcf-vitrina', 'width=1500,height=950');
+                if (w) setElsewhere(true);
+                else setToast({ msg: 'El navegador ha bloqueado la ventana: permite ventanas emergentes para wcfchecklist.com' });
+              }}
+              title="Abrir la vitrina en una ventana aparte, en horizontal"
+            >
+              Abrir en ventana ↗
+            </button>
+          )}
         </div>
       </header>
       {where.length > 0 && <div className="vit-where">{where.join('  ·  ')}</div>}

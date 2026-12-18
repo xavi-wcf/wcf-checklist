@@ -1,5 +1,5 @@
 /* Vitrina — estilos aislados con prefijo .vit */
-.vit{--vbg:#0c0c0e;--vink:#f2eee7;--vmut:#9b968e;--vline:#2a2a2f;--vacc:#ff9a2e;--vok:#3ecf7a;--vbad:#ff4d57;--vpeana:#b3141f;--cw:44px;--rh:96px;
+.vit{--vbg:#0c0c0e;--vink:#f2eee7;--vmut:#9b968e;--vline:#2a2a2f;--vacc:#ff9a2e;--vok:#3ecf7a;--vbad:#ff4d57;--vpeana:#b3141f;--cw:44px;--ar:1;
   background:var(--vbg);color:var(--vink);border-radius:14px;padding:14px;font-size:15px;line-height:1.45;text-align:left}
 .vit *{box-sizing:border-box;min-width:0}
 .vit button,.vit input,.vit select{font:inherit;color:inherit}
@@ -10,6 +10,8 @@
 .vit input,.vit select{background:#1b1b1f;border:1px solid #34343a;border-radius:10px;padding:6px 10px;font-size:16px}
 .vit :focus-visible{outline:2px solid var(--vacc);outline-offset:2px}
 .vit-msg{padding:40px;text-align:center;color:var(--vmut)}
+.vit-msg button{margin-top:12px}
+.vit.standalone{border-radius:0;min-height:100vh}
 
 .vit-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}
 .vit-head h2{margin:0;font-size:26px;line-height:1.05;font-weight:900;color:var(--vink)}
@@ -51,8 +53,8 @@
 .vit-sh label{font-size:13px;color:var(--vmut);display:flex;align-items:center;gap:6px}
 .vit-stats{font-size:13px;color:var(--vmut);width:100%}
 .vit-stats b{color:var(--vink)}
-.vit-wrap{overflow-x:auto;padding:6px 12px 14px}
-.vit-grid{display:grid;grid-template-columns:30px repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--rh);min-width:calc(30px + var(--cols) * var(--cw))}
+.vit-wrap{overflow-x:auto;padding:6px 12px 14px;container-type:inline-size}
+.vit-grid{--slot:max(var(--cw),calc((100cqw - 30px) / var(--cols)));display:grid;grid-template-columns:30px repeat(var(--cols),var(--slot));grid-auto-rows:calc(var(--slot) * var(--ar) + 13px)}
 .vit-lab{grid-column:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:10px;font-size:12px;font-weight:800;color:var(--vmut);line-height:1.1;text-align:center}
 .vit-lab i{font-style:normal;font-weight:600;font-size:10px}
 .vit-step{grid-column:2/-1;border-bottom:7px solid #ffffff1f;background:linear-gradient(#ffffff05,#ffffff0b);box-shadow:inset 0 -1px 0 #ffffff30,0 3px 0 #00000080}

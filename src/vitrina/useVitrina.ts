@@ -43,6 +43,12 @@ export function useVitrina(
   const [layout, setLayout] = useState<Layout | null>(null);
   const [save, setSave] = useState<SaveState>('idle');
   const loaded = useRef(false);
+  const [nonce, setNonce] = useState(0);
+  const reload = () => {
+    loaded.current = false;
+    setLoading(true);
+    setNonce(n => n + 1);
+  };
 
   useEffect(() => {
     let cancel = false;
@@ -59,7 +65,7 @@ export function useVitrina(
     return () => {
       cancel = true;
     };
-  }, [supabase, userId]);
+  }, [supabase, userId, nonce]);
 
   // Guardado con debounce cada vez que cambia la distribución
   useEffect(() => {
@@ -78,5 +84,5 @@ export function useVitrina(
     return () => clearTimeout(t);
   }, [layout, supabase, userId]);
 
-  return { loading, error, catalog, status, layout, setLayout, save };
+  return { loading, error, catalog, status, layout, setLayout, save, reload };
 }

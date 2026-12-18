@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wcf-checklist-v217';
+const CACHE_NAME = 'wcf-checklist-v218';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

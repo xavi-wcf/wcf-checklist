@@ -7863,6 +7863,8 @@ function MainApp() {
   const ready = ownedReady && dataReady && authReady;
 
   const isAdmin = user ? ADMIN_EMAILS.includes(user.email ?? "") : false;
+  // Ventana aparte de la vitrina (/?vista=vitrina): muestra solo la vitrina, a pantalla completa
+  const vitrinaWindow = new URLSearchParams(window.location.search).get("vista") === "vitrina";
   const [showAddSeries, setShowAddSeries] = useState(false);
   const [editSeriesData, setEditSeriesData] = useState<Series|null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -8968,9 +8970,13 @@ function MainApp() {
           <NewFigureCtx.Provider value={newFigureIds}>
           <OwnedMetaCtx.Provider value={{ dates: ownedDates, setDate: setOwnedDate, collectors: communityCollectors, figureOwned: communityOwned }}>
           <DragCtx.Provider value={{dragging:dragState, setDragging:setDragState}}>
-            {appContent}
-            {showChangelog && <ChangelogModal digests={digests} onClose={()=>{ localStorage.setItem("wcf_changelog_seen", String(latestId)); if (digests.length > 0) localStorage.setItem("wcf_digest_seen", String(digests[0].id)); setShowChangelog(false); }} />}
-            {showNewsModal && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onOpenCalendar={()=>setShowNewsCalendar(true)} onClose={closeNewsModal} />}
+            {vitrinaWindow && ready && isAdmin && user
+              ? <div style={{position:"fixed",inset:0,overflow:"auto",background:"#0c0c0e",zIndex:100}}>
+                  <VitrinaTab supabase={supabase} userId={user.id} data={data} owned={owned} wishlist={wishlist} standalone />
+                </div>
+              : appContent}
+            {!vitrinaWindow && showChangelog && <ChangelogModal digests={digests} onClose={()=>{ localStorage.setItem("wcf_changelog_seen", String(latestId)); if (digests.length > 0) localStorage.setItem("wcf_digest_seen", String(digests[0].id)); setShowChangelog(false); }} />}
+            {!vitrinaWindow && showNewsModal && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onOpenCalendar={()=>setShowNewsCalendar(true)} onClose={closeNewsModal} />}
             {showNewsHistory && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onOpenCalendar={()=>setShowNewsCalendar(true)} onClose={()=>setShowNewsHistory(false)} />}
             {showNewsCalendar && <NewsCalendarModal data={data} onSetAnnounced={isAdmin ? setFiguresAnnounced : undefined} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onClose={()=>setShowNewsCalendar(false)} />}
           </DragCtx.Provider>
