@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useVitrina, type CatSeries } from './useVitrina';
-import { canPlace, evictOutOfBounds, firstFit, key, occupancy, sizeOf, type PlaceResult } from './grid';
+import { canPlace, evictOutOfBounds, firstFit, isContainer, key, moveContainer, occupancy, sizeOf, type PlaceResult } from './grid';
 import { isExtra, type CatalogFigure, type Extra, type Layout, type Size, type Status } from './types';
 import './vitrina.css';
 
@@ -18,7 +18,31 @@ type Props = {
   /** El ImageUploader de la app (recorte + subida a R2), para la foto de las figuras extra */
   renderImageUploader?: (currentUrl: string, onUploaded: (url: string) => void) => ReactNode;
 };
-type ExtraForm = { id: string; isNew: boolean; name: string; brand: string; image: string; size: Size };
+type ExtraForm = { id: string; isNew: boolean; name: string; brand: string; image: string; size: Size; container: boolean };
+
+/** Selector libre de ancho × alto (para piezas grandes tipo 5×3) */
+function SizeSelects({ size, onChange }: { size: Size; onChange: (s: Size) => void }) {
+  return (
+    <div className="vit-custom">
+      <label>
+        Ancho
+        <select value={size[0]} onChange={e => onChange([Number(e.target.value), size[1]])}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <option key={i + 1}>{i + 1}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Alto
+        <select value={size[1]} onChange={e => onChange([size[0], Number(e.target.value)])}>
+          {Array.from({ length: 8 }, (_, i) => (
+            <option key={i + 1}>{i + 1}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
 type Filter = 'all' | Status | 'extra';
 type Target = { kind: 'cell'; s: string; r: number; c: number; res: PlaceResult } | { kind: 'pool' } | null;
 type Preview = { s: string; row: string; col: string; ok: boolean } | null;
@@ -133,6 +157,11 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
           delete placements[d.id];
           return { ...l, placements };
         });
+      } else if (layoutRef.current && isContainer(layoutRef.current, d.id)) {
+        // el contenedor se mueve con las figuras que tiene dentro
+        const mv = moveContainer(layoutRef.current, d.id, t.s, t.r, t.c);
+        if (mv.ok) setLayout(mv.layout);
+        else setToast({ msg: whyRef.current(mv.res) });
       } else if (t.res.ok) {
         setLayout(l => (l ? { ...l, placements: { ...l.placements, [d.id]: { s: t.s, r: t.r, c: t.c } } } : l));
       } else {
@@ -252,7 +281,17 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
       else sizes[id] = size;
       return { ...l, sizes };
     });
-    setMenu(null);
+  };
+
+  const toggleContainer = (id: string) => {
+    const on = !isContainer(layout, id);
+    const p = layout.placements[id];
+    if (p) {
+      const res = canPlace(layout, p.s, id, p.r, p.c, undefined, on);
+      if (!res.ok)
+        return setToast({ msg: on ? `No puede ser contenedor aquí: ${why(res).toLowerCase()}` : 'Primero saca las figuras que tiene dentro' });
+    }
+    update(l => ({ ...l, containers: on ? [...l.containers, id] : l.containers.filter(x => x !== id) }));
   };
 
   const unplace = (ids: string[]) =>
@@ -297,8 +336,8 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
     const x = id ? layout.extras.find(e => e.id === id) : undefined;
     setExtraForm(
       x
-        ? { id: x.id, isNew: false, name: x.name, brand: x.brand, image: x.image, size: sizeOf(layout, x.id) }
-        : { id: `x-${Date.now()}`, isNew: true, name: '', brand: '', image: '', size: [1, 1] },
+        ? { id: x.id, isNew: false, name: x.name, brand: x.brand, image: x.image, size: sizeOf(layout, x.id), container: isContainer(layout, x.id) }
+        : { id: `x-${Date.now()}`, isNew: true, name: '', brand: '', image: '', size: [1, 1], container: false },
     );
     setMenu(null);
   };
@@ -308,10 +347,12 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
     const id = extraForm.id;
     const item: Extra = { id, name: extraForm.name.trim(), brand: extraForm.brand.trim(), image: extraForm.image };
     let size = extraForm.size;
+    let cont = extraForm.container;
     const p = layout.placements[id];
-    if (p && !canPlace(layout, p.s, id, p.r, p.c, size).ok) {
+    if (p && !canPlace(layout, p.s, id, p.r, p.c, size, cont).ok) {
       size = sizeOf(layout, id);
-      setToast({ msg: 'Guardada, pero con el tamaño nuevo no cabía en su sitio: se mantiene el anterior' });
+      cont = isContainer(layout, id);
+      setToast({ msg: 'Guardada, pero el tamaño o el modo contenedor no cabían en su sitio: se mantienen los anteriores' });
     }
     update(l => {
       const exists = l.extras.some(x => x.id === id);
@@ -322,7 +363,8 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
       const sizes = { ...l.sizes };
       if (size[0] === 1 && size[1] === 1) delete sizes[id];
       else sizes[id] = size;
-      return { ...l, extras, sizes };
+      const containers = cont ? [...new Set([...l.containers, id])] : l.containers.filter(x => x !== id);
+      return { ...l, extras, sizes, containers };
     });
     setExtraForm(null);
   };
@@ -341,7 +383,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
       const sizes = { ...l.sizes };
       delete placements[id];
       delete sizes[id];
-      return { ...l, extras: l.extras.filter(x => x.id !== id), placements, sizes };
+      return { ...l, extras: l.extras.filter(x => x.id !== id), containers: l.containers.filter(x => x !== id), placements, sizes };
     });
     setMenu(null);
   };
@@ -350,7 +392,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
   const menuPos = menu
     ? {
         left: Math.min(window.innerWidth - 250, Math.max(8, menu.x)),
-        top: menu.y + 250 > window.innerHeight ? Math.max(8, menu.y - 290) : menu.y + 6,
+        top: menu.y + 400 > window.innerHeight ? Math.max(8, menu.y - 440) : menu.y + 6,
       }
     : undefined;
   const dragFig = draggingId ? catalog.get(draggingId) : undefined;
@@ -440,7 +482,9 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
         <section className="vit-cab">
           {layout.shelves.map(s => {
             const occ = occupancy(layout, s.id);
-            const placed = Object.entries(layout.placements).filter(([id, p]) => p.s === s.id && catalog.has(id));
+            const placed = Object.entries(layout.placements)
+              .filter(([id, p]) => p.s === s.id && catalog.has(id))
+              .sort(([a], [b]) => Number(isContainer(layout, b)) - Number(isContainer(layout, a)));
             const usable = s.rows * s.cols - s.off.length;
             const used = Object.keys(occ).length;
             return (
@@ -505,15 +549,16 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                       const [w, h] = sizeOf(layout, id);
                       const top = s.rows - (p.r + h - 1) + 1;
                       const hl = ql ? (matches(f) ? ' hit' : ' dim') : '';
+                      const cont = isContainer(layout, id);
                       return (
                         <div
                           key={id}
-                          className={`vit-tile ${st}${hl}${draggingId === id ? ' lift' : ''}`}
+                          className={`vit-tile ${st}${cont ? ' container' : ''}${hl}${draggingId === id ? ' lift' : ''}`}
                           style={{ gridRow: `${top} / span ${h}`, gridColumn: `${p.c + 1} / span ${w}`, '--w': w, '--hh': h } as CSSProperties}
                           onPointerDown={e => startDrag(e, id)}
                           title={`${f.name} · ${f.set}`}
                         >
-                          {h > 1 && (
+                          {h > 1 && !cont && (
                             <em className="vit-cover">
                               tapa fila{h > 2 ? 's' : ''} {Array.from({ length: h - 1 }, (_, k) => p.r + k + 1).join(', ')}
                             </em>
@@ -522,6 +567,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                           {st === 'wishlist' && <small className="vit-badge">wishlist</small>}
                           {st === 'gone' && <small className="vit-badge gone">fuera</small>}
                           {isExtra(id) && <small className="vit-badge extra">extra</small>}
+                          {cont && <small className="vit-badge box">contenedor</small>}
                           {(w > 1 || h > 1) && <small className="vit-tag">{w}×{h}</small>}
                         </div>
                       );
@@ -563,6 +609,11 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
               );
             })}
           </div>
+          <SizeSelects size={sizeOf(layout, menu.id)} onChange={sz => setSize(menu.id, sz)} />
+          <label className="vit-check">
+            <input type="checkbox" checked={isContainer(layout, menu.id)} onChange={() => toggleContainer(menu.id)} />
+            Contenedor: se pueden meter figuras dentro
+          </label>
           {layout.placements[menu.id] ? (
             <button onClick={() => { unplace([menu.id]); setMenu(null); }}>Devolver a la lista</button>
           ) : (
@@ -592,18 +643,10 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
               Tipo o marca <span>(opcional)</span>
               <input value={extraForm.brand} onChange={e => setExtraForm({ ...extraForm, brand: e.target.value })} placeholder="Ej.: Banpresto, SH Figuarts" />
             </label>
-            <label>
-              Tamaño
-              <select
-                value={`${extraForm.size[0]}x${extraForm.size[1]}`}
-                onChange={e => setExtraForm({ ...extraForm, size: e.target.value.split('x').map(Number) as Size })}
-              >
-                {SIZES.map(([w, h]) => (
-                  <option key={`${w}x${h}`} value={`${w}x${h}`}>
-                    {w}×{h}
-                  </option>
-                ))}
-              </select>
+            <SizeSelects size={extraForm.size} onChange={size => setExtraForm({ ...extraForm, size })} />
+            <label className="vit-check">
+              <input type="checkbox" checked={extraForm.container} onChange={e => setExtraForm({ ...extraForm, container: e.target.checked })} />
+              Contenedor: se pueden meter figuras dentro (casas, dioramas…)
             </label>
             <div className="vit-upl">
               {renderImageUploader ? (

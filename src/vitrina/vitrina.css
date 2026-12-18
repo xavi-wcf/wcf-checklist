@@ -100,3 +100,14 @@
 .vit-modal input,.vit-modal select{width:100%}
 .vit-upl{background:#fff;color:#222;border-radius:12px;padding:10px}
 .vit-row{display:flex;gap:8px;justify-content:flex-end}
+
+/* Contenedores (casas, dioramas): detrás de las figuras que tienen dentro */
+.vit-tile{z-index:3}
+.vit-tile.container{z-index:2;outline:1.5px dashed #7cc4ff88;outline-offset:-2px;border-radius:10px}
+.vit-tile.container .vit-body img{opacity:.8}
+.vit-preview{z-index:4}
+.vit-badge.box{top:3px;left:4px;background:#7cc4ff;color:#061522}
+.vit-custom{display:flex;gap:8px}
+.vit-custom label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--vmut);flex-direction:row!important}
+.vit-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:13px;color:var(--vink)!important;font-weight:600!important;cursor:pointer}
+.vit-check input{width:18px!important;height:18px;flex:none;accent-color:var(--vacc)}

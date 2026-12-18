@@ -17,6 +17,7 @@ export const isExtra = (id: string) => id.startsWith('x-');
 export type Layout = {
   shelves: Shelf[];
   extras: Extra[];
+  containers: string[]; // ids de figuras que funcionan como caja
   placements: Record<string, Placement>; // figureId -> posición
   sizes: Record<string, Size>; // figureId -> [ancho, alto]; por defecto 1×1
 };
@@ -34,6 +35,7 @@ export type Status = 'owned' | 'wishlist';
 export const emptyLayout = (): Layout => ({
   shelves: [{ id: 'b1', name: 'Balda 1', rows: 4, cols: 15, off: [] }],
   extras: [],
+  containers: [],
   placements: {},
   sizes: {},
 });

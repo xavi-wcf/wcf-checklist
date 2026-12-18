@@ -69,7 +69,7 @@ export function useVitrina(
       if (error) setError(error.message);
       else {
         const l = (row?.layout as Layout | undefined) ?? emptyLayout();
-        setLayout({ shelves: l.shelves ?? [], extras: l.extras ?? [], placements: l.placements ?? {}, sizes: l.sizes ?? {} });
+        setLayout({ shelves: l.shelves ?? [], extras: l.extras ?? [], containers: l.containers ?? [], placements: l.placements ?? {}, sizes: l.sizes ?? {} });
       }
       setLoading(false);
     })();
