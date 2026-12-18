@@ -8972,7 +8972,7 @@ function MainApp() {
           <OwnedMetaCtx.Provider value={{ dates: ownedDates, setDate: setOwnedDate, collectors: communityCollectors, figureOwned: communityOwned }}>
           <DragCtx.Provider value={{dragging:dragState, setDragging:setDragState}}>
             {vitrinaWindow && ready && isAdmin && user
-              ? <div style={{position:"fixed",inset:0,overflow:"auto",background:"#0c0c0e",zIndex:100}}>
+              ? <div style={{position:"fixed",inset:0,overflow:"auto",background:"var(--bg)",zIndex:100}}>
                   <VitrinaTab supabase={supabase} userId={user.id} data={data} owned={owned} wishlist={wishlist} standalone
                     renderImageUploader={(cur,onUp)=><ImageUploader apiKey="" currentUrl={cur} onUploaded={onUp} label="Foto" aspectRatio={1} />} />
                 </div>
