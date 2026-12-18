@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import VitrinaTab from "./vitrina/VitrinaTab";
 
 // ============================================================
 //  CHANGELOG — añade aquí las novedades antes de hacer push
@@ -6006,7 +6007,7 @@ function NewsCalendarModal({ data, onOpenDetail, onSetAnnounced, onClose }: { da
 
 type ConfirmFigure = { figure:Figure; series:Series; set:FigureSet; mode:"owned"|"wishlist" };
 
-type TabType = "collection" | "database" | "community" | "stats";
+type TabType = "collection" | "database" | "community" | "stats" | "vitrina";
 
 // ============================================================
 //  FEEDBACK MODAL
@@ -8418,7 +8419,7 @@ function MainApp() {
       )}
 
       {/* FILTER BAR — hidden on stats tab */}
-      {activeTab!=="stats" && activeTab!=="community" && <div style={{padding:"8px 12px",borderBottom:"1px solid var(--border)",background:"#0174b0",flexShrink:0}}>
+      {activeTab!=="stats" && activeTab!=="community" && activeTab!=="vitrina" && <div style={{padding:"8px 12px",borderBottom:"1px solid var(--border)",background:"#0174b0",flexShrink:0}}>
         {/* Search row */}
         <div style={{display:"flex",gap:6,alignItems:"center"}}>
           <div style={{flex:1,display:"flex",alignItems:"center",gap:6,border:"1px solid var(--border)",borderRadius:8,padding:"0 10px",height:32,background:"rgba(255,255,255,0.12)"}}>
@@ -8851,12 +8852,17 @@ function MainApp() {
           allFlat={allFlatWithTags} seriesOwned={seriesOwned} seriesTotal={seriesTotal}
           onOpenPicker={()=>setShowFavPicker(true)}
         />}
+        {/* ── VITRINA TAB (solo admin) ── */}
+        {activeTab==="vitrina" && isAdmin && user && <VitrinaTab
+          supabase={supabase} userId={user.id}
+          data={data} owned={owned} wishlist={wishlist}
+        />}
 
       </div>
 
       {/* BOTTOM TABS */}
       <div style={{display:"flex",borderTop:"1px solid var(--border)",background:"#0196e3",flexShrink:0,position:"sticky",bottom:0,zIndex:50}}>
-        {([["collection","📦",t("tabCollection")],["database","🗃️",t("tabDatabase")],["community","🌍",t("tabCommunity")],["stats","⭐",t("tabStats")]] as [TabType,string,string][]).map(([tab,icon,label])=>(
+        {([["collection","📦",t("tabCollection")],["database","🗃️",t("tabDatabase")],["community","🌍",t("tabCommunity")],["stats","⭐",t("tabStats")],...(isAdmin?[["vitrina","🗄️","Vitrina"]]:[])] as [TabType,string,string][]).map(([tab,icon,label])=>(
           <button key={tab} onClick={()=>setActiveTab(tab as TabType)}
             style={{flex:1,padding:"10px 8px 8px",fontSize:11,fontWeight:500,border:"none",background:"transparent",cursor:"pointer",color:activeTab===tab?"#fff":"rgba(255,255,255,0.5)",borderTop:activeTab===tab?"2px solid #fbd100":"2px solid transparent",display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
             <span style={{fontSize:20}}>{icon}</span>
