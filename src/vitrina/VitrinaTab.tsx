@@ -286,7 +286,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist }: 
           Mi vitrina <small>Solo admin · {save === 'saving' ? 'guardando…' : save === 'saved' ? 'guardado' : save === 'error' ? 'error al guardar' : ''}</small>
         </h2>
         <div className="vit-tools">
-          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="¿Dónde está…?" aria-label="Buscar figura" />
+          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Personaje" aria-label="Buscar personaje" />
           <button className={offMode ? 'on' : ''} onClick={() => setOffMode(m => !m)} title="Clic en slots vacíos para marcarlos como no usables">
             Slots no usables
           </button>
@@ -426,7 +426,6 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist }: 
                             </em>
                           )}
                           <div className="vit-body">{f.image ? <img src={f.image} alt={f.name} loading="lazy" draggable={false} /> : <b>{f.name}</b>}</div>
-                          <i className="vit-base" />
                           {st === 'wishlist' && <small className="vit-badge">wishlist</small>}
                           {st === 'gone' && <small className="vit-badge gone">fuera</small>}
                           {(w > 1 || h > 1) && <small className="vit-tag">{w}×{h}</small>}
