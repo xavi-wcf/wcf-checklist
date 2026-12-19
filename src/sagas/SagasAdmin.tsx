@@ -6,7 +6,7 @@ import './sagas.css';
 export type Saga = { id: string; group: string; name: string; order: number };
 type Fig = { id: number; name: string; image?: string; saga?: string; sagaCheck?: boolean };
 type FSet = { id: number; name: string; releaseDate?: string; figures: Fig[] };
-export type SagaSeries = { id: number; name: string; sets: FSet[]; groups: { sets: FSet[] }[]; sagas?: Saga[] };
+export type SagaSeries = { id: number; name: string; category?: string; sets: FSet[]; groups: { sets: FSet[] }[]; sagas?: Saga[] };
 
 const PROPOSALS: Proposal[] = [propuestaDragonBall];
 
@@ -34,7 +34,6 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
   const sagas = useMemo(() => [...(series?.sagas ?? [])].sort((a, b) => a.order - b.order), [series]);
   const sagaName = (id?: string | null) => sagas.find(s => s.id === id)?.name ?? 'Sin saga';
   const groups = useMemo(() => [...new Set(sagas.map(s => s.group))], [sagas]);
-  const proposal = series && PROPOSALS.find(p => p.series === series.name);
   const dirty = Object.keys(edits).length;
 
   const rows: Row[] = useMemo(() => {
@@ -51,6 +50,13 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
     (series.groups ?? []).forEach(g => add(g.sets ?? []));
     return out.sort((a, b) => (a.set.releaseDate ?? '9999').localeCompare(b.set.releaseDate ?? '9999') || a.set.name.localeCompare(b.set.name));
   }, [series]);
+
+  // Propuesta aplicable: la de su mismo nombre o cualquiera que clasifique figuras de esta serie (p. ej. la serie de resina)
+  const proposal = useMemo(
+    () => (series ? PROPOSALS.find(p => p.series === series.name || rows.some(r => p.figures[String(r.fig.id)])) : undefined),
+    [series, rows],
+  );
+  const proposalCount = proposal ? rows.filter(r => proposal.figures[String(r.fig.id)]).length : 0;
 
   const cur = (f: Fig) => {
     const e = edits[f.id];
@@ -123,7 +129,7 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
 
   const importProposal = () => {
     if (!series || !proposal) return;
-    if (!window.confirm(`Se añadirán ${proposal.sagas.length} sagas a "${series.name}" y una saga propuesta a cada figura. ¿Continuar?`)) return;
+    if (!window.confirm(`Se añadirán ${proposal.sagas.length} sagas a "${series.name}" y una saga propuesta a ${proposalCount} figuras. ¿Continuar?`)) return;
     const next = data.map(s =>
       s.id !== series.id
         ? s
@@ -173,6 +179,7 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
             {data.map(s => (
               <option key={s.id} value={s.id}>
                 {s.name}
+                {s.category === 'resina' ? ' (resina)' : ''}
                 {s.sagas?.length ? ` · ${s.sagas.length} sagas` : ''}
               </option>
             ))}
@@ -192,7 +199,7 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
             </p>
             {proposal ? (
               <>
-                <p>Hay una propuesta preparada con {proposal.sagas.length} sagas y {Object.keys(proposal.figures).length} figuras clasificadas. Las dudosas quedan marcadas como "pendientes de revisar".</p>
+                <p>Hay una propuesta preparada con {proposal.sagas.length} sagas que clasifica {proposalCount} de las {rows.length} figuras de esta serie. Las dudosas quedan marcadas como "pendientes de revisar".</p>
                 <button className="sg-primary" onClick={importProposal}>
                   Importar propuesta
                 </button>
