@@ -29,6 +29,7 @@ export type CatalogFigure = {
   image: string;
   franchise: string;
   set: string;
+  saga?: string; // id de saga (solo series que ya tienen sagas)
 };
 
 export type Status = 'owned' | 'wishlist';

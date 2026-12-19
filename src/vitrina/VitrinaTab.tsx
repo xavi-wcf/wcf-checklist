@@ -17,6 +17,8 @@ type Props = {
   standalone?: boolean;
   /** El ImageUploader de la app (recorte + subida a R2), para la foto de las figuras extra */
   renderImageUploader?: (currentUrl: string, onUploaded: (url: string) => void) => ReactNode;
+  /** Abre la herramienta de sagas (admin) */
+  onOpenSagas?: () => void;
 };
 type ExtraForm = { id: string; isNew: boolean; name: string; brand: string; image: string; size: Size; container: boolean };
 
@@ -48,12 +50,13 @@ type Target = { kind: 'cell'; s: string; r: number; c: number; res: PlaceResult 
 type Preview = { s: string; row: string; col: string; ok: boolean } | null;
 type Drag = { id: string; x: number; y: number; moved: boolean; target: Target; el: HTMLElement };
 
-export default function VitrinaTab({ supabase, userId, data, owned, wishlist, standalone, renderImageUploader }: Props) {
-  const { loading, error, catalog, status, layout, setLayout, save, reload } = useVitrina(supabase, userId, data, owned, wishlist);
+export default function VitrinaTab({ supabase, userId, data, owned, wishlist, standalone, renderImageUploader, onOpenSagas }: Props) {
+  const { loading, error, catalog, status, layout, setLayout, save, reload, sagas } = useVitrina(supabase, userId, data, owned, wishlist);
 
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [franchise, setFranchise] = useState('');
+  const [sagaFilter, setSagaFilter] = useState('');
   const [offMode, setOffMode] = useState(false);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [toast, setToast] = useState<{ msg: string; ok?: boolean } | null>(null);
@@ -203,6 +206,14 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
     [status, catalog],
   );
   const franchises = useMemo(() => [...new Set(available.map(a => a.fig.franchise))].sort(), [available]);
+  // Sagas con figuras de tu colección (de la franquicia elegida, si hay una), en orden cronológico
+  const sagaOptions = useMemo(() => {
+    const ids = new Set(available.filter(a => a.fig.saga && (!franchise || a.fig.franchise === franchise)).map(a => a.fig.saga as string));
+    return [...ids]
+      .map(id => sagas.get(id))
+      .filter((s): s is NonNullable<typeof s> => !!s)
+      .sort((a, b) => a.franchise.localeCompare(b.franchise) || a.order - b.order);
+  }, [available, franchise, sagas]);
 
   if (elsewhere)
     return (
@@ -216,7 +227,9 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
   if (error || !layout) return <div className="vit vit-msg">Error al cargar: {error ?? 'sin datos'}</div>;
 
   const ql = q.trim().toLowerCase();
-  const matches = (f: CatalogFigure) => !ql || f.name.toLowerCase().includes(ql) || f.set.toLowerCase().includes(ql);
+  const matches = (f: CatalogFigure) =>
+    (!ql || f.name.toLowerCase().includes(ql) || f.set.toLowerCase().includes(ql)) && (!sagaFilter || f.saga === sagaFilter);
+  const highlighting = !!ql || !!sagaFilter;
   const pool = available.filter(
     a =>
       !layout.placements[a.fig.id] &&
@@ -423,6 +436,11 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
             Colocar las de la lista
           </button>
           <button onClick={addShelf}>+ Balda</button>
+          {onOpenSagas && (
+            <button onClick={onOpenSagas} title="Asignar y revisar la saga de cada figura">
+              Sagas
+            </button>
+          )}
           {!standalone && (
             <button
               onClick={() => {
@@ -457,12 +475,26 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
               <option value="wishlist">Solo wishlist</option>
               <option value="extra">Solo figuras extra</option>
             </select>
-            <select value={franchise} onChange={e => setFranchise(e.target.value)} aria-label="Franquicia">
+            <select value={franchise} onChange={e => { setFranchise(e.target.value); setSagaFilter(''); }} aria-label="Franquicia">
               <option value="">Todas las franquicias</option>
               {franchises.map(f => (
                 <option key={f}>{f}</option>
               ))}
             </select>
+            {sagaOptions.length > 0 && (
+              <select value={sagaFilter} onChange={e => setSagaFilter(e.target.value)} aria-label="Saga" title="Filtra la lista y resalta esa saga en las baldas">
+                <option value="">Todas las sagas</option>
+                {[...new Set(sagaOptions.map(s => `${s.franchise} · ${s.group}`))].map(g => (
+                  <optgroup key={g} label={g}>
+                    {sagaOptions.filter(s => `${s.franchise} · ${s.group}` === g).map(s => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            )}
             <button onClick={() => openExtraForm()} title="Figura que no es WCF: solo existe en la vitrina">
               + Figura extra
             </button>
@@ -564,7 +596,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                       const st = status.get(id) ?? 'gone';
                       const [w, h] = sizeOf(layout, id);
                       const top = s.rows - (p.r + h - 1) + 1;
-                      const hl = ql ? (matches(f) ? ' hit' : ' dim') : '';
+                      const hl = highlighting ? (matches(f) ? ' hit' : ' dim') : '';
                       const cont = isContainer(layout, id);
                       return (
                         <div

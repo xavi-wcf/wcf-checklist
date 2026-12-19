@@ -3,16 +3,17 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { emptyLayout, type CatalogFigure, type Layout, type Status } from './types';
 
 // Forma mínima del catálogo que ya carga App.tsx (Series -> sets / groups -> sets -> figures)
-export type CatFigure = { id: number; name: string; image?: string };
+export type CatFigure = { id: number; name: string; image?: string; saga?: string };
 export type CatSet = { id: number; name: string; figures: CatFigure[] };
-export type CatSeries = { id: number; name: string; sets?: CatSet[]; groups?: { name: string; sets: CatSet[] }[] };
+export type CatSaga = { id: string; group: string; name: string; order: number };
+export type CatSeries = { id: number; name: string; sets?: CatSet[]; groups?: { name: string; sets: CatSet[] }[]; sagas?: CatSaga[] };
 
 function flattenCatalog(data: CatSeries[]): Map<string, CatalogFigure> {
   const out = new Map<string, CatalogFigure>();
   const addSets = (sets: CatSet[] | undefined, franchise: string) => {
     for (const s of sets ?? [])
       for (const f of s.figures ?? [])
-        out.set(String(f.id), { id: String(f.id), name: f.name, image: f.image ?? '', franchise, set: s.name });
+        out.set(String(f.id), { id: String(f.id), name: f.name, image: f.image ?? '', franchise, set: s.name, saga: f.saga });
   };
   for (const sr of data) {
     addSets(sr.sets, sr.name);
@@ -37,6 +38,12 @@ export function useVitrina(
   const [layout, setLayout] = useState<Layout | null>(null);
 
   const wcfCatalog = useMemo(() => flattenCatalog(data), [data]);
+  // Sagas de todas las series que ya las tienen: id -> { franquicia, grupo, nombre, orden }
+  const sagas = useMemo(() => {
+    const m = new Map<string, CatSaga & { franchise: string }>();
+    for (const sr of data) for (const sg of sr.sagas ?? []) m.set(sg.id, { ...sg, franchise: sr.name });
+    return m;
+  }, [data]);
   const extras = layout?.extras;
   // Catálogo = figuras WCF + extras de la vitrina (las extras siempre cuentan como "en posesión")
   const catalog = useMemo(() => {
@@ -95,5 +102,5 @@ export function useVitrina(
     return () => clearTimeout(t);
   }, [layout, supabase, userId]);
 
-  return { loading, error, catalog, status, layout, setLayout, save, reload };
+  return { loading, error, catalog, status, layout, setLayout, save, reload, sagas };
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } from "react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import VitrinaTab from "./vitrina/VitrinaTab";
+import SagasAdmin from "./sagas/SagasAdmin";
 
 // ============================================================
 //  CHANGELOG — añade aquí las novedades antes de hacer push
@@ -1136,10 +1137,11 @@ function useLang() {
 //  TYPES
 // ============================================================
 type CategoryType = "oficial" | "resina";
-interface Figure { id: number; name: string; emoji: string; image?: string; tags?: string; altImages?: string[]; announcedAt?: string; /* admin-set day (YYYY-MM-DD) it shows on the news calendar */ }
+interface Figure { id: number; name: string; emoji: string; image?: string; tags?: string; altImages?: string[]; announcedAt?: string; /* admin-set day (YYYY-MM-DD) it shows on the news calendar */ saga?: string; /* id de saga (de momento solo lo usa el admin) */ sagaCheck?: boolean; /* saga propuesta pendiente de revisar */ }
 interface FigureSet { id: number; name: string; releaseDate?: string; seriesLogo?: string; image?: string; figures: Figure[]; }
 interface FigureGroup { id: number; name: string; logo?: string; sets: FigureSet[]; }
-interface Series { id: number; name: string; emoji: string; logo?: string; logoHeader?: string; bgImage?: string; color: string; category: CategoryType; sets: FigureSet[]; groups: FigureGroup[]; }
+interface Saga { id: string; group: string; name: string; order: number; }
+interface Series { id: number; name: string; emoji: string; logo?: string; logoHeader?: string; bgImage?: string; color: string; category: CategoryType; sets: FigureSet[]; groups: FigureGroup[]; sagas?: Saga[]; /* de momento solo lo usa el admin */ }
 
 // ============================================================
 //  INITIAL DATA
@@ -7865,6 +7867,7 @@ function MainApp() {
   const isAdmin = user ? ADMIN_EMAILS.includes(user.email ?? "") : false;
   // Ventana aparte de la vitrina (/?vista=vitrina): muestra solo la vitrina, a pantalla completa
   const vitrinaWindow = new URLSearchParams(window.location.search).get("vista") === "vitrina";
+  const [showSagas, setShowSagas] = useState(false);
   const [showAddSeries, setShowAddSeries] = useState(false);
   const [editSeriesData, setEditSeriesData] = useState<Series|null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -8859,6 +8862,7 @@ function MainApp() {
           supabase={supabase} userId={user.id}
           data={data} owned={owned} wishlist={wishlist}
           renderImageUploader={(cur,onUp)=><ImageUploader apiKey="" currentUrl={cur} onUploaded={onUp} label="Foto" aspectRatio={1} />}
+          onOpenSagas={()=>setShowSagas(true)}
         />}
 
       </div>
@@ -8974,9 +8978,11 @@ function MainApp() {
             {vitrinaWindow && ready && isAdmin && user
               ? <div style={{position:"fixed",inset:0,overflow:"auto",background:"var(--bg)",zIndex:100}}>
                   <VitrinaTab supabase={supabase} userId={user.id} data={data} owned={owned} wishlist={wishlist} standalone
-                    renderImageUploader={(cur,onUp)=><ImageUploader apiKey="" currentUrl={cur} onUploaded={onUp} label="Foto" aspectRatio={1} />} />
+                    renderImageUploader={(cur,onUp)=><ImageUploader apiKey="" currentUrl={cur} onUploaded={onUp} label="Foto" aspectRatio={1} />}
+                    onOpenSagas={()=>setShowSagas(true)} />
                 </div>
               : appContent}
+            {showSagas && isAdmin && <SagasAdmin data={data} onSave={next=>setData(next)} onClose={()=>setShowSagas(false)} />}
             {!vitrinaWindow && showChangelog && <ChangelogModal digests={digests} onClose={()=>{ localStorage.setItem("wcf_changelog_seen", String(latestId)); if (digests.length > 0) localStorage.setItem("wcf_digest_seen", String(digests[0].id)); setShowChangelog(false); }} />}
             {!vitrinaWindow && showNewsModal && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onOpenCalendar={()=>setShowNewsCalendar(true)} onClose={closeNewsModal} />}
             {showNewsHistory && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onOpenCalendar={()=>setShowNewsCalendar(true)} onClose={()=>setShowNewsHistory(false)} />}
