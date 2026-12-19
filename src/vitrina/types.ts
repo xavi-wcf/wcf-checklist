@@ -30,6 +30,7 @@ export type CatalogFigure = {
   franchise: string;
   set: string;
   saga?: string; // id de saga (solo series que ya tienen sagas)
+  resin?: boolean; // viene de una serie de resina
 };
 
 export type Status = 'owned' | 'wishlist';

@@ -122,3 +122,6 @@
 .vit-upl{border:1px solid var(--vline);border-radius:12px;padding:10px}
 .vit-row{display:flex;gap:8px;justify-content:flex-end}
 @media (prefers-reduced-motion:reduce){.vit *{transition:none!important}}
+
+.vit-chip .sz em.r{color:#b45309}
+.vit-filters .vit-check{padding:2px 2px 0}

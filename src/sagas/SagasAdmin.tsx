@@ -20,6 +20,9 @@ function mapFigures<T extends SagaSeries>(s: T, fn: (f: Fig) => Fig): T {
   return { ...s, sets: mapSets(s.sets ?? []), groups: (s.groups ?? []).map(g => ({ ...g, sets: mapSets(g.sets ?? []) })) } as T;
 }
 
+const countFigures = (s: SagaSeries) =>
+  [...(s.sets ?? []), ...(s.groups ?? []).flatMap(g => g.sets ?? [])].reduce((n, st) => n + (st.figures?.length ?? 0), 0);
+
 export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose }: { data: T[]; onSave: (next: T[]) => void; onClose: () => void }) {
   const [seriesId, setSeriesId] = useState<number>(() => (data.find(s => s.sagas?.length) ?? data.find(s => s.name === 'Dragon Ball') ?? data[0])?.id);
   const [edits, setEdits] = useState<Record<number, Edit>>({});
@@ -176,13 +179,21 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
             Sagas <small>Solo admin</small>
           </h2>
           <select value={seriesId} onChange={e => { setSeriesId(Number(e.target.value)); setEdits({}); setSelected(new Set()); setSagaFilter(''); }} aria-label="Serie">
-            {data.map(s => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-                {s.category === 'resina' ? ' (resina)' : ''}
-                {s.sagas?.length ? ` · ${s.sagas.length} sagas` : ''}
-              </option>
-            ))}
+            {[
+              ['Oficiales', data.filter(s => s.category !== 'resina')],
+              ['Resinas', data.filter(s => s.category === 'resina')],
+            ].map(([label, list]) =>
+              (list as T[]).length ? (
+                <optgroup key={label as string} label={label as string}>
+                  {(list as T[]).map(s => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} · {countFigures(s)} figuras
+                      {s.sagas?.length ? ` · ${s.sagas.length} sagas` : ''}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null,
+            )}
           </select>
           <div className="sg-actions">
             <button className="sg-primary" onClick={save} disabled={!dirty}>

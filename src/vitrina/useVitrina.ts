@@ -6,18 +6,24 @@ import { emptyLayout, type CatalogFigure, type Layout, type Status } from './typ
 export type CatFigure = { id: number; name: string; image?: string; saga?: string };
 export type CatSet = { id: number; name: string; figures: CatFigure[] };
 export type CatSaga = { id: string; group: string; name: string; order: number };
-export type CatSeries = { id: number; name: string; sets?: CatSet[]; groups?: { name: string; sets: CatSet[] }[]; sagas?: CatSaga[] };
+export type CatSeries = { id: number; name: string; category?: string; sets?: CatSet[]; groups?: { name: string; sets: CatSet[] }[]; sagas?: CatSaga[] };
+
+// Las series de resina se agrupan con su franquicia oficial: "Dragon Ball (Resina)" -> "Dragon Ball"
+export const franchiseOf = (name: string) => name.replace(/\s*\((resina|resin)\)\s*$/i, '').trim();
 
 function flattenCatalog(data: CatSeries[]): Map<string, CatalogFigure> {
   const out = new Map<string, CatalogFigure>();
+  let resin = false;
   const addSets = (sets: CatSet[] | undefined, franchise: string) => {
     for (const s of sets ?? [])
       for (const f of s.figures ?? [])
-        out.set(String(f.id), { id: String(f.id), name: f.name, image: f.image ?? '', franchise, set: s.name, saga: f.saga });
+        out.set(String(f.id), { id: String(f.id), name: f.name, image: f.image ?? '', franchise, set: s.name, saga: f.saga, resin });
   };
   for (const sr of data) {
-    addSets(sr.sets, sr.name);
-    for (const g of sr.groups ?? []) addSets(g.sets, sr.name);
+    resin = sr.category === 'resina';
+    const fr = franchiseOf(sr.name);
+    addSets(sr.sets, fr);
+    for (const g of sr.groups ?? []) addSets(g.sets, fr);
   }
   return out;
 }
@@ -41,7 +47,7 @@ export function useVitrina(
   // Sagas de todas las series que ya las tienen: id -> { franquicia, grupo, nombre, orden }
   const sagas = useMemo(() => {
     const m = new Map<string, CatSaga & { franchise: string }>();
-    for (const sr of data) for (const sg of sr.sagas ?? []) m.set(sg.id, { ...sg, franchise: sr.name });
+    for (const sr of data) for (const sg of sr.sagas ?? []) m.set(sg.id, { ...sg, franchise: franchiseOf(sr.name) });
     return m;
   }, [data]);
   const extras = layout?.extras;

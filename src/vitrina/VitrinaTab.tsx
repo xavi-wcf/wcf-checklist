@@ -57,6 +57,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
   const [filter, setFilter] = useState<Filter>('all');
   const [franchise, setFranchise] = useState('');
   const [sagaFilter, setSagaFilter] = useState('');
+  const [showResin, setShowResin] = useState(true);
   const [offMode, setOffMode] = useState(false);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const [toast, setToast] = useState<{ msg: string; ok?: boolean } | null>(null);
@@ -208,12 +209,14 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
   const franchises = useMemo(() => [...new Set(available.map(a => a.fig.franchise))].sort(), [available]);
   // Sagas con figuras de tu colección (de la franquicia elegida, si hay una), en orden cronológico
   const sagaOptions = useMemo(() => {
-    const ids = new Set(available.filter(a => a.fig.saga && (!franchise || a.fig.franchise === franchise)).map(a => a.fig.saga as string));
+    const ids = new Set(
+      available.filter(a => a.fig.saga && (!franchise || a.fig.franchise === franchise) && (showResin || !a.fig.resin)).map(a => a.fig.saga as string),
+    );
     return [...ids]
       .map(id => sagas.get(id))
       .filter((s): s is NonNullable<typeof s> => !!s)
       .sort((a, b) => a.franchise.localeCompare(b.franchise) || a.order - b.order);
-  }, [available, franchise, sagas]);
+  }, [available, franchise, sagas, showResin]);
 
   if (elsewhere)
     return (
@@ -235,6 +238,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
       !layout.placements[a.fig.id] &&
       (filter === 'all' || (filter === 'extra' ? isExtra(a.fig.id) : a.st === filter)) &&
       (!franchise || a.fig.franchise === franchise) &&
+      (showResin || !a.fig.resin) &&
       matches(a.fig),
   );
   const pendingTotal = available.filter(a => !layout.placements[a.fig.id]).length;
@@ -495,6 +499,10 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                 ))}
               </select>
             )}
+            <label className="vit-check">
+              <input type="checkbox" checked={showResin} onChange={e => setShowResin(e.target.checked)} />
+              Mostrar resinas
+            </label>
             <button onClick={() => openExtraForm()} title="Figura que no es WCF: solo existe en la vitrina">
               + Figura extra
             </button>
@@ -513,6 +521,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
                     {w}×{h}
                     {st === 'wishlist' && <em>wish</em>}
                     {isExtra(fig.id) && <em className="x">extra</em>}
+                    {fig.resin && <em className="r">resina</em>}
                   </span>
                 </div>
               );
