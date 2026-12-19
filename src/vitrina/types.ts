@@ -11,7 +11,7 @@ export type Placement = { s: string; r: number; c: number }; // balda, fila, col
 export type Size = [w: number, h: number];
 
 /** Figura que no es WCF: solo existe en la vitrina (no está en el catálogo ni en la colección). */
-export type Extra = { id: string; name: string; image: string; brand: string };
+export type Extra = { id: string; name: string; image: string; brand: string; saga?: string };
 export const isExtra = (id: string) => id.startsWith('x-');
 
 export type Layout = {

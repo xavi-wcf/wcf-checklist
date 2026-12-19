@@ -20,7 +20,7 @@ type Props = {
   /** Abre la herramienta de sagas (admin) */
   onOpenSagas?: () => void;
 };
-type ExtraForm = { id: string; isNew: boolean; name: string; brand: string; image: string; size: Size; container: boolean };
+type ExtraForm = { id: string; isNew: boolean; name: string; brand: string; image: string; size: Size; container: boolean; saga: string };
 
 /** Selector libre de ancho × alto (para piezas grandes tipo 5×3) */
 function SizeSelects({ size, onChange }: { size: Size; onChange: (s: Size) => void }) {
@@ -207,6 +207,8 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
     [status, catalog],
   );
   const franchises = useMemo(() => [...new Set(available.map(a => a.fig.franchise))].sort(), [available]);
+  // Todas las sagas definidas (para asignar saga a una figura extra), por franquicia y orden
+  const allSagas = useMemo(() => [...sagas.values()].sort((a, b) => a.franchise.localeCompare(b.franchise) || a.order - b.order), [sagas]);
   // Sagas con figuras de tu colección (de la franquicia elegida, si hay una), en orden cronológico
   const sagaOptions = useMemo(() => {
     const ids = new Set(
@@ -364,8 +366,8 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
     const x = id ? layout.extras.find(e => e.id === id) : undefined;
     setExtraForm(
       x
-        ? { id: x.id, isNew: false, name: x.name, brand: x.brand, image: x.image, size: sizeOf(layout, x.id), container: isContainer(layout, x.id) }
-        : { id: `x-${Date.now()}`, isNew: true, name: '', brand: '', image: '', size: [1, 1], container: false },
+        ? { id: x.id, isNew: false, name: x.name, brand: x.brand, image: x.image, size: sizeOf(layout, x.id), container: isContainer(layout, x.id), saga: x.saga ?? '' }
+        : { id: `x-${Date.now()}`, isNew: true, name: '', brand: '', image: '', size: [1, 1], container: false, saga: '' },
     );
     setMenu(null);
   };
@@ -374,6 +376,7 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
     if (!extraForm || !extraForm.name.trim()) return;
     const id = extraForm.id;
     const item: Extra = { id, name: extraForm.name.trim(), brand: extraForm.brand.trim(), image: extraForm.image };
+    if (extraForm.saga) item.saga = extraForm.saga;
     let size = extraForm.size;
     let cont = extraForm.container;
     const p = layout.placements[id];
@@ -704,6 +707,23 @@ export default function VitrinaTab({ supabase, userId, data, owned, wishlist, st
               Tipo o marca <span>(opcional)</span>
               <input value={extraForm.brand} onChange={e => setExtraForm({ ...extraForm, brand: e.target.value })} placeholder="Ej.: Banpresto, SH Figuarts" />
             </label>
+            {allSagas.length > 0 && (
+              <label>
+                Saga <span>(opcional)</span>
+                <select value={extraForm.saga} onChange={e => setExtraForm({ ...extraForm, saga: e.target.value })}>
+                  <option value="">Sin saga</option>
+                  {[...new Set(allSagas.map(s => `${s.franchise} · ${s.group}`))].map(g => (
+                    <optgroup key={g} label={g}>
+                      {allSagas.filter(s => `${s.franchise} · ${s.group}` === g).map(s => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+            )}
             <SizeSelects size={extraForm.size} onChange={size => setExtraForm({ ...extraForm, size })} />
             <label className="vit-check">
               <input type="checkbox" checked={extraForm.container} onChange={e => setExtraForm({ ...extraForm, container: e.target.checked })} />

@@ -50,14 +50,18 @@ export function useVitrina(
     for (const sr of data) for (const sg of sr.sagas ?? []) m.set(sg.id, { ...sg, franchise: franchiseOf(sr.name) });
     return m;
   }, [data]);
+
   const extras = layout?.extras;
   // Catálogo = figuras WCF + extras de la vitrina (las extras siempre cuentan como "en posesión")
   const catalog = useMemo(() => {
     const m = new Map(wcfCatalog);
-    for (const x of extras ?? [])
-      m.set(x.id, { id: x.id, name: x.name, image: x.image, franchise: EXTRA_FRANCHISE, set: x.brand || 'Figura extra' });
+    for (const x of extras ?? []) {
+      // con saga, la extra cuenta como de esa franquicia (sale al filtrar por ella y por la saga)
+      const sg = x.saga ? sagas.get(x.saga) : undefined;
+      m.set(x.id, { id: x.id, name: x.name, image: x.image, franchise: sg?.franchise ?? EXTRA_FRANCHISE, set: x.brand || 'Figura extra', saga: sg ? x.saga : undefined });
+    }
     return m;
-  }, [wcfCatalog, extras]);
+  }, [wcfCatalog, extras, sagas]);
   const status = useMemo(() => {
     const st = new Map<string, Status>();
     wishlist.forEach(id => st.set(String(id), 'wishlist'));
