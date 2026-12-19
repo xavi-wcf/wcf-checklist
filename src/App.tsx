@@ -1098,7 +1098,7 @@ const RARITY_MIN_COLLECTORS = 30;
 type RarityTier = "legendary" | "rare" | "uncommon" | "common";
 function rarityOf(owners: number, collectors: number): { tier: RarityTier; share: number } | null {
   if (collectors < RARITY_MIN_COLLECTORS) return null;
-  const share = Math.min(100, Math.max(owners, 1) / collectors * 100);
+  const share = Math.min(100, owners / collectors * 100);
   const tier: RarityTier = share <= 3 ? "legendary" : share <= 10 ? "rare" : share <= 30 ? "uncommon" : "common";
   return { tier, share };
 }
