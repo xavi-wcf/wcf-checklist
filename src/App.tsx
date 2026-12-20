@@ -814,7 +814,7 @@ const T = {
   catalogueLoadFailed: { es: "No se pudo cargar el catálogo. Comprueba tu conexión e inténtalo de nuevo.", en: "We couldn't load the catalogue. Check your connection and try again.", th: "โหลดแคตตาล็อกไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง", fr: "Impossible de charger le catalogue. Vérifiez votre connexion et réessayez.", vi: "Không tải được danh mục. Hãy kiểm tra kết nối và thử lại.", ja: "カタログを読み込めませんでした。接続を確認して、もう一度お試しください。", zh: "无法加载图鉴。请检查网络连接后重试。" },
   catalogueOffline: { es: "Mostrando el último catálogo guardado (sin conexión). Puede estar desactualizado.", en: "Showing the last saved catalogue (offline). It may be out of date.", th: "กำลังแสดงแคตตาล็อกที่บันทึกไว้ล่าสุด (ออฟไลน์) อาจไม่เป็นปัจจุบัน", fr: "Affichage du dernier catalogue enregistré (hors ligne). Il peut être obsolète.", vi: "Đang hiển thị danh mục đã lưu gần nhất (ngoại tuyến). Có thể đã cũ.", ja: "最後に保存されたカタログを表示中（オフライン）。内容が古い可能性があります。", zh: "正在显示上次保存的图鉴（离线）。内容可能已过期。" },
   retryBtn: { es: "Reintentar", en: "Retry", th: "ลองอีกครั้ง", fr: "Réessayer", vi: "Thử lại", ja: "再試行", zh: "重试" },
-  filterCategory: { es: "Categoría", en: "Category", th: "หมวดหมู่", fr: "Catégorie", vi: "Danh mục", ja: "カテゴリ", zh: "类别" },
+  filterCategory: { es: "Todas", en: "All", th: "ทั้งหมด", fr: "Toutes", vi: "Tất cả", ja: "すべて", zh: "全部" },
   filterSeries: { es: "Series", en: "Series", th: "ซีรีส์", fr: "Séries", vi: "Series", ja: "シリーズ", zh: "系列" },
   filterStatus: { es: "Estado", en: "Status", th: "สถานะ", fr: "Statut", vi: "Trạng thái", ja: "ステータス", zh: "状态" },
   newsWeeklyError: { es: "No se pudo generar la imagen. Inténtalo de nuevo.", en: "Couldn't generate the image. Please try again.", th: "สร้างรูปภาพไม่สำเร็จ ลองอีกครั้ง", fr: "Impossible de générer l'image. Réessayez.", vi: "Không thể tạo hình ảnh. Vui lòng thử lại.", ja: "画像を生成できませんでした。もう一度お試しください。", zh: "生成图片失败，请重试。" },
@@ -939,6 +939,30 @@ const T = {
   rarityRare:     { es: "Rara", en: "Rare", th: "หายาก", fr: "Rare", vi: "Hiếm", ja: "レア", zh: "稀有" },
   rarityUncommon: { es: "Poco común", en: "Uncommon", th: "ไม่ธรรมดา", fr: "Peu commune", vi: "Ít gặp", ja: "やや希少", zh: "少见" },
   rarityCommon:   { es: "Común", en: "Common", th: "ทั่วไป", fr: "Commune", vi: "Phổ biến", ja: "ありふれた", zh: "常见" },
+  sagaFilter:     { es: "Saga", en: "Saga", th: "ภาค", fr: "Saga", vi: "Phần", ja: "編", zh: "篇章" },
+  sagaNone:       { es: "Sin saga", en: "No saga", th: "ไม่มีภาค", fr: "Sans saga", vi: "Không có phần", ja: "編なし", zh: "无篇章" },
+  sagaMisc:       { es: "Varios", en: "Miscellaneous", th: "อื่นๆ", fr: "Divers", vi: "Khác", ja: "その他", zh: "其他" },
+  sagaOtherGroup: { es: "Otros", en: "Other", th: "อื่นๆ", fr: "Autres", vi: "Khác", ja: "その他", zh: "其他" },
+  sagaSeeAll:     { es: "ver todas", en: "see all", th: "ดูทั้งหมด", fr: "tout voir", vi: "xem tất cả", ja: "すべて見る", zh: "查看全部" },
+  sagaSeeAllTitle:{ es: "Ver todas las figuras de esta saga", en: "See every figure from this saga", th: "ดูฟิกเกอร์ทั้งหมดในภาคนี้", fr: "Voir toutes les figurines de cette saga", vi: "Xem tất cả mô hình của phần này", ja: "この編のフィギュアをすべて見る", zh: "查看该篇章的全部手办" },
+  sagaAllGroup: {
+    es: (g: string) => `Todo ${g}`,
+    en: (g: string) => `All ${g}`,
+    th: (g: string) => `${g} ทั้งหมด`,
+    fr: (g: string) => `Tout ${g}`,
+    vi: (g: string) => `Tất cả ${g}`,
+    ja: (g: string) => `${g}（すべて）`,
+    zh: (g: string) => `${g}（全部）`,
+  },
+  sagaYouOwn: {
+    es: (n: string) => `tienes ${n}`,
+    en: (n: string) => `you own ${n}`,
+    th: (n: string) => `คุณมี ${n}`,
+    fr: (n: string) => `vous en avez ${n}`,
+    vi: (n: string) => `bạn có ${n}`,
+    ja: (n: string) => `所持 ${n}`,
+    zh: (n: string) => `已拥有 ${n}`,
+  },
   rarityShare: {
     es: (s: string) => `La tiene el ${s} % de los coleccionistas`,
     en: (s: string) => `${s}% of collectors own this`,
@@ -1108,6 +1132,8 @@ const RARITY_COLOR: Record<RarityTier,string> = { legendary: "#a855f7", rare: "#
 
 // Sagas (de momento solo admin): mapa id -> saga y acción al pulsar la saga en la ficha de una figura
 type SagaInfo = { byId: Map<string, Saga>; enabled: boolean; onPick: (sagaId: string, seriesName: string) => void };
+const sagaLabel = (sg: Saga, t: (k: TKey, ...a: unknown[]) => string) => sg.id === "misc" ? t("sagaMisc") : sg.name;
+const sagaGroupLabel = (g: string, t: (k: TKey, ...a: unknown[]) => string) => g === "Otros" ? t("sagaOtherGroup") : g;
 const SagaCtx = createContext<SagaInfo>({ byId: new Map(), enabled: false, onPick: () => {} });
 
 const UserInfoCtx = createContext<{email:string|null; name:string|null; avatar:string|null}>({email:null, name:null, avatar:null});
@@ -6500,12 +6526,12 @@ function FigureDetailModal({ figure, set, series, isOwned, isWished, onToggle, o
             </div>
           </div>
           {figSaga && (
-            <button onClick={()=>{ sagaInfo.onPick(figSaga.id, series.name); onClose(); }} title="Ver todas las figuras de esta saga"
+            <button onClick={()=>{ sagaInfo.onPick(figSaga.id, series.name); onClose(); }} title={t("sagaSeeAllTitle")}
               style={{display:"flex",alignItems:"center",gap:8,width:"100%",marginBottom:10,padding:"7px 10px",borderRadius:8,border:"1px solid #0196e355",background:"#0196e314",cursor:"pointer",textAlign:"left",color:"var(--text)"}}>
               <span style={{fontSize:16}}>📖</span>
               <span style={{minWidth:0,flex:1}}>
-                <span style={{display:"block",fontSize:12,fontWeight:700,color:"#0174b0"}}>{figSaga.name}</span>
-                <span style={{display:"block",fontSize:11,color:"var(--text3)"}}>{figSaga.group} · ver todas</span>
+                <span style={{display:"block",fontSize:12,fontWeight:700,color:"#0174b0"}}>{sagaLabel(figSaga, t)}</span>
+                <span style={{display:"block",fontSize:11,color:"var(--text3)"}}>{sagaGroupLabel(figSaga.group, t)} · {t("sagaSeeAll")}</span>
               </span>
               <span style={{fontSize:12,color:"#0196e3"}}>›</span>
             </button>
@@ -8230,9 +8256,9 @@ function MainApp() {
   const sagaSelectOptions = (list: Saga[]) => {
     const groups = [...new Set(list.map(sg => sg.group))];
     return groups.map(g => (
-      <optgroup key={g} label={g}>
-        <option value={`g:${g}`}>Todo {g}</option>
-        {list.filter(sg => sg.group === g && sg.name !== g).map(sg => <option key={sg.id} value={sg.id}>{sg.name}</option>)}
+      <optgroup key={g} label={sagaGroupLabel(g, t)}>
+        <option value={`g:${g}`}>{t("sagaAllGroup", sagaGroupLabel(g, t))}</option>
+        {list.filter(sg => sg.group === g && sg.name !== g).map(sg => <option key={sg.id} value={sg.id}>{sagaLabel(sg, t)}</option>)}
       </optgroup>
     ));
   };
@@ -8248,15 +8274,16 @@ function MainApp() {
   };
   const sagaHeader = (sg: Saga | undefined, count: number, ownedCount?: number) => (
     <div style={{display:"flex",alignItems:"center",gap:8,margin:"4px 2px 8px",fontSize:13,fontWeight:700,color:"var(--text)"}}>
-      <span>📖 {sg ? sg.name : "Sin saga"}</span>
-      {sg && sg.group !== sg.name && <span style={{fontSize:11,fontWeight:500,color:"var(--text3)"}}>{sg.group}</span>}
+      <span>📖 {sg ? sagaLabel(sg, t) : t("sagaNone")}</span>
+      {sg && sg.group !== sg.name && <span style={{fontSize:11,fontWeight:500,color:"var(--text3)"}}>{sagaGroupLabel(sg.group, t)}</span>}
       <span style={{fontSize:11,color:"var(--text3)",background:"var(--bg2)",padding:"1px 8px",borderRadius:10,fontWeight:600}}>
         {ownedCount !== undefined ? `${ownedCount}/${count}` : count}
       </span>
     </div>
   );
-  const colSagaF = isAdmin ? colSaga : "";
-  const dbSagaF  = isAdmin ? dbSaga  : "";
+  // Filtro de saga: abierto a todos (las series sin sagas simplemente no muestran el selector)
+  const colSagaF = colSaga;
+  const dbSagaF  = dbSaga;
 
   const applyFilters = (items: FlatFigure[], search: string, seriesF: number|"all", catF: "all"|CategoryType, statusF: string, sagaF: string = "") =>
     items.filter(({figure,series}) => {
@@ -8314,8 +8341,8 @@ function MainApp() {
   const dbCategoryEff: "all"|CategoryType = dbSagaInMenuSeries && dbSeriesObj && dbCategory === "all" ? dbSeriesObj.category : dbCategory;
   const dbFigures = withSaga(applySort(dedupeByFigureId(applyFilters(allFlatWithTags, dbSearch, dbSeriesEff, dbCategoryEff, dbFilter, dbSagaF)), dbSort, dbSearch), dbSagaF);
   const dbIsSearchMode = dbSearch.trim()!=="" || dbFilter!=="all" || dbSeries!=="all" || dbCategory!=="all" || dbSagaF!=="";
-  const colSagaOpts = isAdmin ? sagasFor(colSeries) : [];
-  const dbSagaOpts  = isAdmin ? sagasFor(dbSeries !== "all" ? dbSeries : (dbSeriesObj?.id ?? "all")) : [];
+  const colSagaOpts = sagasFor(colSeries);
+  const dbSagaOpts  = sagasFor(dbSeries !== "all" ? dbSeries : (dbSeriesObj?.id ?? "all"));
 
   const sizeToColumns: Record<string,string> = { s:"repeat(auto-fill,minmax(90px,1fr))", m:"repeat(auto-fill,minmax(130px,1fr))", l:"repeat(auto-fill,minmax(180px,1fr))" };
   const selectStyle: React.CSSProperties = {height:32,padding:"0 6px",fontSize:12,border:"1px solid rgba(255,255,255,0.3)",borderRadius:8,background:"#0196e3",cursor:"pointer",color:"#fff"};
@@ -8543,8 +8570,8 @@ function MainApp() {
               {uniqSeries.map(s=><option key={s.id} value={s.id}>{seriesLabel(s.name, lang)}</option>)}
             </select>
             {colSagaOpts.length>0 && (
-              <select value={colSaga} onChange={e=>setColSaga(e.target.value)} style={{...selectStyle,fontSize:11,maxWidth:130}} title="Saga">
-                <option value="">Saga</option>
+              <select value={colSaga} onChange={e=>setColSaga(e.target.value)} style={{...selectStyle,fontSize:11,maxWidth:130}} title={t("sagaFilter")}>
+                <option value="">{t("sagaFilter")}</option>
                 {sagaSelectOptions(colSagaOpts)}
               </select>
             )}
@@ -8562,7 +8589,12 @@ function MainApp() {
             </select>
           </>}
           {activeTab==="database" && <>
-            <select value={dbCategory} onChange={e=>setDbCategory(e.target.value as typeof dbCategory)} style={{...selectStyle,fontSize:11}}>
+            <select value={dbCategoryEff} onChange={e=>{
+                const v = e.target.value as typeof dbCategory;
+                // Con una saga elegida dentro de una serie del menú, "Todas" pasa a mostrar oficiales y resinas de esa franquicia
+                if (dbSagaInMenuSeries && dbSeriesObj && v === "all") { setDbSeries(dbSeriesObj.id); setDbCategory("all"); }
+                else setDbCategory(v);
+              }} style={{...selectStyle,fontSize:11,...(dbCategoryEff!=="all"?{background:"#fcd34d",color:"#1a1a1a"}:{})}}>
               <option value="all">{t("filterCategory")}</option>
               <option value="oficial">{t("officialBadge")}</option>
               <option value="resina">{t("resinBadge")}</option>
@@ -8572,8 +8604,8 @@ function MainApp() {
               {uniqSeries.map(s=><option key={s.id} value={s.id}>{seriesLabel(s.name, lang)}</option>)}
             </select>
             {dbSagaOpts.length>0 && (
-              <select value={dbSaga} onChange={e=>setDbSaga(e.target.value)} style={{...selectStyle,fontSize:11,maxWidth:130}} title="Saga">
-                <option value="">Saga</option>
+              <select value={dbSaga} onChange={e=>setDbSaga(e.target.value)} style={{...selectStyle,fontSize:11,maxWidth:130}} title={t("sagaFilter")}>
+                <option value="">{t("sagaFilter")}</option>
                 {sagaSelectOptions(dbSagaOpts)}
               </select>
             )}
@@ -8825,7 +8857,7 @@ function MainApp() {
                           ← {seriesLabel(dbSeriesObj.name, lang)}
                         </button>
                       )}
-                      <div style={{fontSize:12,color:"var(--text3)",marginBottom:10}}>{dbFigures.length} {t("figuresCount")} · tienes {ownedN}</div>
+                      <div style={{fontSize:12,color:"var(--text3)",marginBottom:10}}>{dbFigures.length} {t("figuresCount")} · {t("sagaYouOwn", String(ownedN))}</div>
                       {sagaSections(dbFigures).map((sec, k) => (
                         <div key={sec.saga?.id ?? `none-${k}`} style={{marginBottom:16}}>
                           {sagaHeader(sec.saga, sec.items.length, sec.items.filter(f=>owned.has(f.figure.id)).length)}
@@ -9102,7 +9134,7 @@ function MainApp() {
         <SeriesDataCtx.Provider value={data}>
           <NewFigureCtx.Provider value={newFigureIds}>
           <OwnedMetaCtx.Provider value={{ dates: ownedDates, setDate: setOwnedDate, collectors: communityCollectors, figureOwned: communityOwned }}>
-          <SagaCtx.Provider value={{ byId: sagaById, enabled: isAdmin, onPick: (sagaId, seriesName) => {
+          <SagaCtx.Provider value={{ byId: sagaById, enabled: true, onPick: (sagaId, seriesName) => {
             const sid = data.find(s => s.name === seriesName && (s.sagas ?? []).some(sg => sg.id === sagaId))?.id ?? data.find(s => s.name === seriesName)?.id;
             if (sid === undefined) return;
             setActiveTab("database"); setDbSeries(sid); setDbSaga(sagaId); setDbSearch(""); setShowFilters(true);
