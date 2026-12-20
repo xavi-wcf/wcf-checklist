@@ -2313,11 +2313,22 @@ function AltImagesEditor({ altImages, onChange, apiKey }: { altImages: string[];
   );
 }
 
-function FigureModal({ title, initial, apiKey, onSave, onClose }: { title:string; initial?:Partial<Figure>; apiKey:string; onSave:(f:Omit<Figure,"id">, markAsNews?:boolean, wasNews?:boolean)=>void; onClose:()=>void }) {
-  const { t } = useTr();
+function FigureModal({ title, initial, apiKey, onSave, onClose, seriesId }: { title:string; initial?:Partial<Figure>; apiKey:string; onSave:(f:Omit<Figure,"id">, markAsNews?:boolean, wasNews?:boolean)=>void; onClose:()=>void; seriesId?:number }) {
+  const { t, lang } = useTr();
   const seriesList = useSeriesData();
   const [name, setName] = useState(initial?.name??"");
-  const [emoji, setEmoji] = useState(initial?.emoji??"⭐");
+  const emoji = initial?.emoji ?? "⭐"; // el emoji ya no se edita (no se usa); se conserva el que tuviera
+  // Saga: sagas de la serie de la figura (oficial y resina juntas, por nombre)
+  const ownerSeries = seriesId !== undefined
+    ? seriesList.find(s => s.id === seriesId)
+    : seriesList.find(s => [...s.sets, ...(s.groups ?? []).flatMap(g => g.sets)].some(st => st.figures.some(f => f.id === initial?.id)));
+  const sagaOpts: Saga[] = (() => {
+    if (!ownerSeries) return [];
+    const m = new Map<string, Saga>();
+    seriesList.filter(s => s.name === ownerSeries.name).forEach(s => (s.sagas ?? []).forEach(sg => m.set(sg.id, sg)));
+    return [...m.values()].sort((a, b) => a.order - b.order);
+  })();
+  const [saga, setSaga] = useState(initial?.saga ?? "");
   const [image, setImage] = useState(initial?.image??"");
   const [altImages, setAltImages] = useState<string[]>(initial?.altImages??[]);
   const [announcedAt, setAnnouncedAt] = useState(initial?.announcedAt ?? "");
@@ -2362,21 +2373,42 @@ function FigureModal({ title, initial, apiKey, onSave, onClose }: { title:string
   return (
     <Modal title={title} onClose={onClose}>
       <Field label={t("nameLabel")}><Input value={name} onChange={setName} placeholder="Ej: Goku SSJ" /></Field>
-      <Field label={t("emojiLabel")}><EmojiPicker value={emoji} onChange={setEmoji} /></Field>
       <ImageUploader apiKey={apiKey} currentUrl={image} onUploaded={setImage} label={t("figureImage")} aspectRatio={1} />
       <AltImagesEditor altImages={altImages} onChange={setAltImages} apiKey={apiKey} />
+      {sagaOpts.length > 0 && (
+        <Field label={`📖 ${t("sagaFilter")}`}>
+          <select value={saga} onChange={e=>setSaga(e.target.value)}
+            style={{width:"100%",padding:"8px 10px",fontSize:14,border:"1px solid var(--border)",borderRadius:8,background:"var(--bg)",color:"var(--text)"}}>
+            <option value="">{t("sagaNone")}</option>
+            {[...new Set(sagaOpts.map(sg=>sg.group))].map(g=>(
+              <optgroup key={g} label={sagaGroupLabel(g, lang)}>
+                {sagaOpts.filter(sg=>sg.group===g).map(sg=><option key={sg.id} value={sg.id}>{sagaLabel(sg, lang)}</option>)}
+              </optgroup>
+            ))}
+          </select>
+          {initial?.sagaCheck && saga === (initial?.saga ?? "") && <div style={{fontSize:11,color:"#b45309",marginTop:4}}>Saga propuesta pendiente de revisar: al cambiarla deja de estar pendiente.</div>}
+        </Field>
+      )}
       <Field label="También pertenece a... (opcional)">
-        <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:8}}>
-          {uniqSeries.map(s=>{
-            const sel = selectedSeriesIds.includes(s.id);
-            return (
-              <button key={s.id} onClick={()=>toggleSeries(s.id)}
-                style={{padding:"4px 10px",borderRadius:16,fontSize:12,border:`1px solid ${sel?s.color:"var(--border)"}`,background:sel?s.color+"22":"var(--bg2)",color:sel?s.color:"var(--text3)",cursor:"pointer",fontWeight:sel?600:400}}>
-                {s.emoji} {s.name}
-              </button>
-            );
-          })}
-        </div>
+        {selectedSeriesIds.length > 0 && (
+          <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:8}}>
+            {selectedSeriesIds.map(id=>{
+              const s = seriesList.find(x=>x.id===id);
+              if (!s) return null;
+              return (
+                <button key={id} onClick={()=>toggleSeries(id)} title="Quitar"
+                  style={{padding:"4px 10px",borderRadius:16,fontSize:12,border:`1px solid ${s.color}`,background:s.color+"22",color:s.color,cursor:"pointer",fontWeight:600}}>
+                  {s.emoji} {s.name} ✕
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <select value="" onChange={e=>{ if (e.target.value) toggleSeries(Number(e.target.value)); }}
+          style={{width:"100%",padding:"8px 10px",fontSize:14,border:"1px solid var(--border)",borderRadius:8,background:"var(--bg)",color:"var(--text)",marginBottom:8}}>
+          <option value="">+ Añadir serie…</option>
+          {uniqSeries.filter(s=>!selectedSeriesIds.includes(s.id)).map(s=><option key={s.id} value={s.id}>{s.emoji} {s.name}</option>)}
+        </select>
         <Input value={freeText} onChange={setFreeText} placeholder="Otras series (separadas por comas)" />
         <div style={{fontSize:11,color:"var(--text4)",marginTop:4}}>Para series que no están en el catálogo.</div>
       </Field>
@@ -2398,7 +2430,8 @@ function FigureModal({ title, initial, apiKey, onSave, onClose }: { title:string
       </Field>
       <div style={{marginTop:20,display:"flex",gap:8,justifyContent:"flex-end"}}>
         <Btn onClick={onClose}>{t("cancel")}</Btn>
-        <Btn onClick={()=>{if(name.trim()){onSave({name:name.trim(),emoji,image,tags:buildTags(),altImages:altImages.filter(Boolean),announcedAt:isValidOwnedDate(announcedAt)?announcedAt:undefined}, markAsNews, wasNewsInitial);onClose();}}} variant="primary">{t("save")}</Btn>
+        <Btn onClick={()=>{if(name.trim()){onSave({name:name.trim(),emoji,image,tags:buildTags(),altImages:altImages.filter(Boolean),announcedAt:isValidOwnedDate(announcedAt)?announcedAt:undefined,
+                  ...(sagaOpts.length && saga !== (initial?.saga ?? "") ? { saga: saga || undefined, sagaCheck: undefined } : {})}, markAsNews, wasNewsInitial);onClose();}}} variant="primary">{t("save")}</Btn>
       </div>
     </Modal>
   );
@@ -3195,7 +3228,7 @@ function SetCard({ set, color, series, owned, wishlist, apiKey, onToggle, onTogg
         </div>
       </div>}
       {editSet && <SetModal title={t("editSetTitle")} initial={set} apiKey={apiKey} onSave={(n,rd,sl)=>{onUpdateSet(n,rd,sl);setEditSet(false);}} onClose={()=>setEditSet(false)} />}
-      {addFigure && <FigureModal title={t("newFigureTitle")} apiKey={apiKey} onSave={(f, markAsNews)=>{
+      {addFigure && <FigureModal title={t("newFigureTitle")} apiKey={apiKey} seriesId={series.id} onSave={(f, markAsNews)=>{
         const newFigureId = newId();
         onAddFigure({...f, id: newFigureId});
         if (markAsNews) {
