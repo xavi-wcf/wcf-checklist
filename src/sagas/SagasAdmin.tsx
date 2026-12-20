@@ -1,5 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { propuestaDragonBall, type Proposal } from './propuesta-dragon-ball';
+import { propuestaOnePiece } from './propuesta-one-piece';
 import './sagas.css';
 
 // Tipos mínimos del catálogo de la app (los campos nuevos son opcionales: el resto de la app los ignora)
@@ -8,10 +10,11 @@ type Fig = { id: number; name: string; image?: string; saga?: string; sagaCheck?
 type FSet = { id: number; name: string; releaseDate?: string; figures: Fig[] };
 export type SagaSeries = { id: number; name: string; category?: string; sets: FSet[]; groups: { sets: FSet[] }[]; sagas?: Saga[] };
 
-const PROPOSALS: Proposal[] = [propuestaDragonBall];
+const PROPOSALS: Proposal[] = [propuestaDragonBall, propuestaOnePiece];
 
 type Edit = { saga?: string | null; check?: boolean };
 type Row = { fig: Fig; set: FSet };
+type Suggestion = { id: number; figure_id: number; series_name: string | null; saga: string | null; confirm: boolean; user_email: string | null; created_at: string };
 const PAGE = 120;
 
 /** Recorre todas las figuras de una serie (sets sueltos y sets dentro de grupos) aplicando fn. */
@@ -19,12 +22,26 @@ function mapFigures<T extends SagaSeries>(s: T, fn: (f: Fig) => Fig): T {
   const mapSets = (sets: FSet[]) => sets.map(st => ({ ...st, figures: st.figures.map(fn) }));
   return { ...s, sets: mapSets(s.sets ?? []), groups: (s.groups ?? []).map(g => ({ ...g, sets: mapSets(g.sets ?? []) })) } as T;
 }
-
 const countFigures = (s: SagaSeries) =>
   [...(s.sets ?? []), ...(s.groups ?? []).flatMap(g => g.sets ?? [])].reduce((n, st) => n + (st.figures?.length ?? 0), 0);
 
-export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose }: { data: T[]; onSave: (next: T[]) => void; onClose: () => void }) {
-  const [seriesId, setSeriesId] = useState<number>(() => (data.find(s => s.sagas?.length) ?? data.find(s => s.name === 'Dragon Ball') ?? data[0])?.id);
+type Props<T> = {
+  data: T[];
+  onSave: (next: T[]) => void;
+  onClose: () => void;
+  supabase: SupabaseClient;
+  userId: string;
+  /** admin: edita el catálogo y revisa sugerencias · editor: solo envía sugerencias */
+  mode: 'admin' | 'editor';
+};
+
+export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose, supabase, userId, mode }: Props<T>) {
+  const isAdmin = mode === 'admin';
+  // Los colaboradores solo ven series que ya tienen sagas
+  const visibleSeries = isAdmin ? data : data.filter(s => s.sagas?.length);
+  const [seriesId, setSeriesId] = useState<number | undefined>(
+    () => (visibleSeries.find(s => s.sagas?.length) ?? visibleSeries.find(s => s.name === 'Dragon Ball') ?? visibleSeries[0])?.id,
+  );
   const [edits, setEdits] = useState<Record<number, Edit>>({});
   const [sagaFilter, setSagaFilter] = useState<string>(''); // '' todas · '__none' sin saga · id
   const [onlyCheck, setOnlyCheck] = useState(false);
@@ -32,12 +49,42 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkSaga, setBulkSaga] = useState('');
   const [limit, setLimit] = useState(PAGE);
+  const [notice, setNotice] = useState<{ msg: string; ok?: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  // Colaborador: sus sugerencias pendientes (figura -> propuesta)
+  const [mine, setMine] = useState<Record<number, { saga: string | null; confirm: boolean }>>({});
+  // Admin: sugerencias pendientes de todos
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [showReview, setShowReview] = useState(false);
+  const [reload, setReload] = useState(0);
 
   const series = data.find(s => s.id === seriesId);
   const sagas = useMemo(() => [...(series?.sagas ?? [])].sort((a, b) => a.order - b.order), [series]);
   const sagaName = (id?: string | null) => sagas.find(s => s.id === id)?.name ?? 'Sin saga';
   const groups = useMemo(() => [...new Set(sagas.map(s => s.group))], [sagas]);
   const dirty = Object.keys(edits).length;
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 3500);
+    return () => clearTimeout(t);
+  }, [notice]);
+
+  // Cargar sugerencias pendientes
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      let qy = supabase.from('wcf_saga_edits').select('id,figure_id,series_name,saga,confirm,user_email,created_at').eq('status', 'pending').order('created_at');
+      if (!isAdmin) qy = qy.eq('user_id', userId);
+      const { data: rowsDb, error } = await qy;
+      if (cancel) return;
+      if (error) { setNotice({ msg: `No se pudieron cargar las sugerencias: ${error.message}` }); return; }
+      const list = (rowsDb ?? []) as Suggestion[];
+      if (isAdmin) setSuggestions(list);
+      else setMine(Object.fromEntries(list.map(s => [s.figure_id, { saga: s.saga, confirm: s.confirm }])));
+    })();
+    return () => { cancel = true; };
+  }, [supabase, userId, isAdmin, reload]);
 
   const rows: Row[] = useMemo(() => {
     if (!series) return [];
@@ -53,6 +100,12 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
     (series.groups ?? []).forEach(g => add(g.sets ?? []));
     return out.sort((a, b) => (a.set.releaseDate ?? '9999').localeCompare(b.set.releaseDate ?? '9999') || a.set.name.localeCompare(b.set.name));
   }, [series]);
+  // Todas las figuras (de cualquier serie) por id, para la revisión de sugerencias
+  const figIndex = useMemo(() => {
+    const m = new Map<number, Row>();
+    data.forEach(s => [...(s.sets ?? []), ...(s.groups ?? []).flatMap(g => g.sets ?? [])].forEach(st => st.figures.forEach(f => { if (!m.has(f.id)) m.set(f.id, { fig: f, set: st }); })));
+    return m;
+  }, [data]);
 
   // Propuesta aplicable: la de su mismo nombre o cualquiera que clasifique figuras de esta serie (p. ej. la serie de resina)
   const proposal = useMemo(
@@ -61,9 +114,17 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
   );
   const proposalCount = proposal ? rows.filter(r => proposal.figures[String(r.fig.id)]).length : 0;
 
+  /** Valor visible de una figura: cambio local > sugerencia propia pendiente (colaborador) > catálogo */
   const cur = (f: Fig) => {
     const e = edits[f.id];
-    return { saga: e && 'saga' in e ? e.saga ?? undefined : f.saga, check: e && 'check' in e ? e.check : f.sagaCheck };
+    const m = !isAdmin ? mine[f.id] : undefined;
+    const baseSaga = m && !m.confirm ? m.saga ?? undefined : f.saga;
+    const baseCheck = m ? false : f.sagaCheck;
+    return { saga: e && 'saga' in e ? e.saga ?? undefined : baseSaga, check: e && 'check' in e ? e.check : baseCheck };
+  };
+  const base = (f: Fig) => {
+    const m = !isAdmin ? mine[f.id] : undefined;
+    return { saga: m && !m.confirm ? m.saga ?? undefined : f.saga, check: m ? false : !!f.sagaCheck };
   };
 
   const ql = q.trim().toLowerCase();
@@ -77,14 +138,17 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
   });
   const pending = rows.filter(r => cur(r.fig).check).length;
   const noSaga = rows.filter(r => !cur(r.fig).saga).length;
+  const seriesSuggestions = suggestions.filter(s => s.series_name === series?.name);
+  const mineCount = rows.filter(r => mine[r.fig.id]).length;
 
   const setEdit = (id: number, patch: Edit) =>
     setEdits(e => {
       const f = rows.find(r => r.fig.id === id)?.fig;
+      const b = f ? base(f) : { saga: undefined, check: false };
       const n = { ...e[id], ...patch };
       // si vuelve a su valor original, deja de ser un cambio pendiente
-      const sameSaga = !('saga' in n) || (n.saga ?? undefined) === f?.saga;
-      const sameCheck = !('check' in n) || !!n.check === !!f?.sagaCheck;
+      const sameSaga = !('saga' in n) || (n.saga ?? undefined) === b.saga;
+      const sameCheck = !('check' in n) || !!n.check === !!b.check;
       const next = { ...e };
       if (sameSaga && sameCheck) delete next[id];
       else next[id] = n;
@@ -107,7 +171,8 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
       return n;
     });
 
-  const save = () => {
+  // ---- Admin: guardar en el catálogo ----
+  const saveAdmin = () => {
     const next = data.map(s =>
       s.id !== seriesId
         ? s
@@ -128,6 +193,80 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
     );
     onSave(next);
     setEdits({});
+  };
+
+  // ---- Colaborador: enviar sugerencias ----
+  const sendSuggestions = async () => {
+    if (!series) return;
+    const list = Object.entries(edits).map(([id, e]) => {
+      const f = rows.find(r => r.fig.id === Number(id))?.fig;
+      const changedSaga = 'saga' in e;
+      return {
+        figure_id: Number(id),
+        series_name: series.name,
+        saga: changedSaga ? e.saga ?? null : (f ? cur(f).saga ?? null : null),
+        confirm: !changedSaga && e.check === false,
+        user_id: userId,
+      };
+    });
+    if (!list.length) return;
+    setBusy(true);
+    const ids = list.map(l => l.figure_id);
+    // una sola sugerencia pendiente por figura y colaborador: se sustituye la anterior
+    const del = await supabase.from('wcf_saga_edits').delete().eq('user_id', userId).eq('status', 'pending').in('figure_id', ids);
+    const ins = del.error ? del : await supabase.from('wcf_saga_edits').insert(list);
+    setBusy(false);
+    if (ins.error) return setNotice({ msg: `No se pudieron enviar: ${ins.error.message}` });
+    setEdits({});
+    setReload(n => n + 1);
+    setNotice({ msg: `${list.length} sugerencia${list.length > 1 ? 's enviadas' : ' enviada'}. Xavi las revisará y aplicará.`, ok: true });
+  };
+
+  const withdraw = async (figureId: number) => {
+    const { error } = await supabase.from('wcf_saga_edits').delete().eq('user_id', userId).eq('status', 'pending').eq('figure_id', figureId);
+    if (error) return setNotice({ msg: error.message });
+    setReload(n => n + 1);
+  };
+
+  // ---- Admin: aplicar / rechazar sugerencias ----
+  const applySuggestions = async (list: Suggestion[]) => {
+    if (!list.length) return;
+    if (dirty) return setNotice({ msg: 'Guarda antes tus propios cambios pendientes.' });
+    const byFig = new Map<number, Suggestion>();
+    list.forEach(s => byFig.set(s.figure_id, s)); // si hay varias para la misma figura, gana la más reciente
+    const names = new Set(list.map(s => s.series_name));
+    const next = data.map(s =>
+      !names.has(s.name)
+        ? s
+        : mapFigures(s, f => {
+            const sg = byFig.get(f.id);
+            if (!sg) return f;
+            const nf: Fig = { ...f };
+            if (!sg.confirm) {
+              if (sg.saga) nf.saga = sg.saga;
+              else delete nf.saga;
+            }
+            delete nf.sagaCheck;
+            return nf;
+          }),
+    );
+    onSave(next);
+    setBusy(true);
+    const { error } = await supabase.from('wcf_saga_edits').update({ status: 'applied', reviewed_at: new Date().toISOString() }).in('id', list.map(s => s.id));
+    setBusy(false);
+    if (error) setNotice({ msg: `Aplicadas en el catálogo, pero no se pudieron marcar como aplicadas: ${error.message}` });
+    else setNotice({ msg: `${list.length} sugerencia${list.length > 1 ? 's aplicadas' : ' aplicada'}.`, ok: true });
+    setReload(n => n + 1);
+  };
+
+  const rejectSuggestions = async (list: Suggestion[]) => {
+    if (!list.length) return;
+    setBusy(true);
+    const { error } = await supabase.from('wcf_saga_edits').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).in('id', list.map(s => s.id));
+    setBusy(false);
+    if (error) return setNotice({ msg: error.message });
+    setNotice({ msg: `${list.length} sugerencia${list.length > 1 ? 's rechazadas' : ' rechazada'}.`, ok: true });
+    setReload(n => n + 1);
   };
 
   const importProposal = () => {
@@ -153,7 +292,7 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
   };
 
   const close = () => {
-    if (dirty && !window.confirm(`Tienes ${dirty} cambios sin guardar. ¿Salir sin guardar?`)) return;
+    if (dirty && !window.confirm(`Tienes ${dirty} cambios sin ${isAdmin ? 'guardar' : 'enviar'}. ¿Salir igualmente?`)) return;
     onClose();
   };
 
@@ -176,12 +315,12 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
       <div className="sg">
         <header className="sg-head">
           <h2>
-            Sagas <small>Solo admin</small>
+            Sagas <small>{isAdmin ? 'Admin' : 'Colaborador · tus cambios son sugerencias'}</small>
           </h2>
-          <select value={seriesId} onChange={e => { setSeriesId(Number(e.target.value)); setEdits({}); setSelected(new Set()); setSagaFilter(''); }} aria-label="Serie">
+          <select value={seriesId} onChange={e => { setSeriesId(Number(e.target.value)); setEdits({}); setSelected(new Set()); setSagaFilter(''); setShowReview(false); }} aria-label="Serie">
             {[
-              ['Oficiales', data.filter(s => s.category !== 'resina')],
-              ['Resinas', data.filter(s => s.category === 'resina')],
+              ['Oficiales', visibleSeries.filter(s => s.category !== 'resina')],
+              ['Resinas', visibleSeries.filter(s => s.category === 'resina')],
             ].map(([label, list]) =>
               (list as T[]).length ? (
                 <optgroup key={label as string} label={label as string}>
@@ -196,19 +335,69 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
             )}
           </select>
           <div className="sg-actions">
-            <button className="sg-primary" onClick={save} disabled={!dirty}>
-              {dirty ? `Guardar ${dirty} cambio${dirty > 1 ? 's' : ''}` : 'Sin cambios'}
-            </button>
+            {isAdmin && (
+              <button className={showReview ? 'sg-on' : ''} onClick={() => setShowReview(v => !v)} title="Sugerencias de los colaboradores">
+                Sugerencias{suggestions.length ? ` (${suggestions.length})` : ''}
+              </button>
+            )}
+            {isAdmin ? (
+              <button className="sg-primary" onClick={saveAdmin} disabled={!dirty}>
+                {dirty ? `Guardar ${dirty} cambio${dirty > 1 ? 's' : ''}` : 'Sin cambios'}
+              </button>
+            ) : (
+              <button className="sg-primary" onClick={sendSuggestions} disabled={!dirty || busy}>
+                {dirty ? `Enviar ${dirty} sugerencia${dirty > 1 ? 's' : ''}` : 'Sin cambios'}
+              </button>
+            )}
             <button onClick={close}>Cerrar</button>
           </div>
         </header>
+        {notice && <div className={`sg-notice${notice.ok ? ' ok' : ''}`}>{notice.msg}</div>}
 
-        {!series ? null : !sagas.length ? (
+        {!series ? (
+          <div className="sg-empty"><p>No hay series con sagas todavía.</p></div>
+        ) : isAdmin && showReview ? (
+          // ---------- Revisión de sugerencias (admin) ----------
+          <div className="sg-review">
+            <div className="sg-filters">
+              <b>{seriesSuggestions.length} sugerencias pendientes en {series.name}</b>
+              {suggestions.length > seriesSuggestions.length && <span className="sg-count">({suggestions.length} en total, en todas las series)</span>}
+              <span style={{ flex: 1 }} />
+              <button className="sg-primary" onClick={() => applySuggestions(seriesSuggestions)} disabled={!seriesSuggestions.length || busy}>Aplicar todas</button>
+              <button onClick={() => rejectSuggestions(seriesSuggestions)} disabled={!seriesSuggestions.length || busy}>Rechazar todas</button>
+            </div>
+            <div className="sg-list">
+              {!seriesSuggestions.length && <p className="sg-empty">No hay sugerencias pendientes en esta serie.</p>}
+              {seriesSuggestions.map(sg => {
+                const r = figIndex.get(sg.figure_id);
+                return (
+                  <div key={sg.id} className="sg-sugg">
+                    <div className="sg-img sm">{r?.fig.image ? <img src={r.fig.image} alt="" loading="lazy" /> : <span>{r?.fig.name ?? sg.figure_id}</span>}</div>
+                    <div className="sg-sugg-txt">
+                      <b>{r?.fig.name ?? `Figura ${sg.figure_id}`}</b>
+                      <span className="sg-set">{r?.set.name}</span>
+                      {sg.confirm ? (
+                        <span>✓ Confirma <b>{sagaName(r?.fig.saga)}</b></span>
+                      ) : (
+                        <span>{sagaName(r?.fig.saga)} → <b>{sagaName(sg.saga)}</b></span>
+                      )}
+                      <span className="sg-set">{sg.user_email} · {new Date(sg.created_at).toLocaleDateString()}</span>
+                    </div>
+                    <div className="sg-sugg-btns">
+                      <button className="sg-primary" onClick={() => applySuggestions([sg])} disabled={busy}>Aplicar</button>
+                      <button onClick={() => rejectSuggestions([sg])} disabled={busy}>Rechazar</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : !sagas.length ? (
           <div className="sg-empty">
             <p>
               <b>{series.name}</b> todavía no tiene sagas.
             </p>
-            {proposal ? (
+            {isAdmin && proposal ? (
               <>
                 <p>Hay una propuesta preparada con {proposal.sagas.length} sagas que clasifica {proposalCount} de las {rows.length} figuras de esta serie. Las dudosas quedan marcadas como "pendientes de revisar".</p>
                 <button className="sg-primary" onClick={importProposal}>
@@ -232,6 +421,7 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
                 <input type="checkbox" checked={onlyCheck} onChange={e => { setOnlyCheck(e.target.checked); setLimit(PAGE); }} />
                 Solo pendientes de revisar ({pending})
               </label>
+              {!isAdmin && mineCount > 0 && <span className="sg-count">Has enviado {mineCount} sugerencias pendientes en esta serie</span>}
               <span className="sg-count">{filtered.length} figuras</span>
             </div>
 
@@ -255,9 +445,10 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
               {filtered.slice(0, limit).map(({ fig, set }) => {
                 const c = cur(fig);
                 const changed = !!edits[fig.id];
+                const sent = !isAdmin && !!mine[fig.id] && !changed;
                 const sel = selected.has(fig.id);
                 return (
-                  <div key={fig.id} className={`sg-card${c.check ? ' check' : ''}${changed ? ' changed' : ''}${sel ? ' sel' : ''}`}>
+                  <div key={fig.id} className={`sg-card${c.check ? ' check' : ''}${changed ? ' changed' : ''}${sent ? ' sent' : ''}${sel ? ' sel' : ''}`}>
                     <label className="sg-pick" title="Seleccionar">
                       <input type="checkbox" checked={sel} onChange={() => toggleSel(fig.id)} />
                     </label>
@@ -279,6 +470,12 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
                       <button className="sg-ok" onClick={() => setEdit(fig.id, { check: false })} title={`Confirmar "${sagaName(c.saga)}"`}>
                         ✓ Está bien
                       </button>
+                    )}
+                    {sent && (
+                      <div className="sg-sent">
+                        Sugerencia enviada{mine[fig.id].confirm ? ' (confirmada)' : ''}
+                        <button onClick={() => withdraw(fig.id)} title="Retirar la sugerencia">Retirar</button>
+                      </div>
                     )}
                   </div>
                 );

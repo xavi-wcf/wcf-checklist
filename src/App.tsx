@@ -1143,6 +1143,18 @@ const SAGA_GROUP_I18N: Record<string, SagaNames> = {
   "Dragon Ball Z Movies":     { es: "Películas de Dragon Ball Z", fr: "Films Dragon Ball Z", ja: "ドラゴンボールZ 劇場版", zh: "龙珠Z 剧场版", th: "Dragon Ball Z เดอะมูฟวี่", vi: "Dragon Ball Z – Phim điện ảnh" },
   "Dragon Ball Super Movies": { es: "Películas de Dragon Ball Super", fr: "Films Dragon Ball Super", ja: "ドラゴンボール超 劇場版", zh: "龙珠超 剧场版", th: "Dragon Ball Super เดอะมูฟวี่", vi: "Dragon Ball Super – Phim điện ảnh" },
   "Otros":                    { es: "Otros", en: "Other", fr: "Autres", ja: "その他", zh: "其他", th: "อื่นๆ", vi: "Khác" },
+  // One Piece
+  "East Blue":                { ja: "東の海編", zh: "东海篇", th: "ภาคอีสต์บลู", vi: "Phần East Blue" },
+  "Alabasta":                 { es: "Arabasta", fr: "Alabasta", ja: "アラバスタ編", zh: "阿拉巴斯坦篇", th: "ภาคอลาบาสต้า", vi: "Phần Alabasta" },
+  "Sky Island":               { es: "Isla del Cielo", fr: "Île céleste", ja: "空島編", zh: "空岛篇", th: "ภาคเกาะลอยฟ้า", vi: "Phần Đảo trên trời" },
+  "Water 7":                  { ja: "ウォーターセブン編", zh: "水之七岛篇", th: "ภาควอเตอร์เซเว่น", vi: "Phần Water 7" },
+  "Thriller Bark":            { ja: "スリラーバーク編", zh: "恐怖三桅帆船篇", th: "ภาคทริลเลอร์บาร์ค", vi: "Phần Thriller Bark" },
+  "Summit War":               { es: "Guerra en la Cumbre", fr: "Guerre au sommet", ja: "頂上戦争編", zh: "顶上战争篇", th: "ภาคสงครามสุดยอด", vi: "Phần Chiến tranh Thượng đỉnh" },
+  "Fish-Man Island":          { es: "Isla Gyojin", fr: "Île des hommes-poissons", ja: "魚人島編", zh: "鱼人岛篇", th: "ภาคเกาะมนุษย์เงือก", vi: "Phần Đảo Người cá" },
+  "Dressrosa":                { ja: "ドレスローザ編", zh: "德雷斯罗萨篇", th: "ภาคเดรสโรซ่า", vi: "Phần Dressrosa" },
+  "Four Emperors":            { es: "Cuatro Emperadores", fr: "Quatre Empereurs", ja: "四皇編", zh: "四皇篇", th: "ภาคสี่จักรพรรดิ", vi: "Phần Tứ Hoàng" },
+  "Final Saga":               { es: "Saga final", fr: "Saga finale", ja: "最終章", zh: "最终章", th: "ภาคสุดท้าย", vi: "Phần cuối" },
+  "One Piece Movies":         { es: "Películas de One Piece", fr: "Films One Piece", ja: "ワンピース 劇場版", zh: "海贼王 剧场版", th: "One Piece เดอะมูฟวี่", vi: "One Piece – Phim điện ảnh" },
 };
 const SAGA_I18N: Record<string, SagaNames> = {
   "db-pilaf":         { es: "Emperador Pilaf", fr: "Empereur Pilaf", ja: "ピラフ編", zh: "皮拉夫篇", th: "ภาคจักรพรรดิพิลาฟ", vi: "Phần Hoàng đế Pilaf" },
@@ -1163,6 +1175,30 @@ const SAGA_I18N: Record<string, SagaNames> = {
   "dbs-top":          { es: "Torneo del Poder", fr: "Tournoi du Pouvoir", ja: "宇宙サバイバル編", zh: "宇宙生存篇（力量大赛）", th: "ภาคการแข่งขันแห่งพลัง", vi: "Phần Giải đấu Sức mạnh" },
   "dbs-manga":        { es: "Moro y Granolah (manga)", fr: "Moro et Granolah (manga)", ja: "モロ・グラノラ編（漫画）", zh: "摩洛·格兰诺拉篇（漫画）", th: "ภาคโมโร่และกราโนล่า (มังงะ)", vi: "Phần Moro và Granolah (manga)" },
   "misc":             { es: "Varios", en: "Miscellaneous", fr: "Divers", ja: "その他", zh: "其他", th: "อื่นๆ", vi: "Khác" },
+  // One Piece (las que se llaman igual que su grupo usan la traducción del grupo)
+  "op-reverse":       { es: "Reverse Mountain y Little Garden", fr: "Reverse Mountain et Little Garden", ja: "リヴァース・マウンテン〜リトルガーデン編", zh: "颠倒山·小花园篇", th: "ภาครีเวิร์สเมาท์เทนและลิตเติ้ลการ์เด้น", vi: "Phần Reverse Mountain và Little Garden" },
+  "op-drum":          { es: "Isla de Drum", fr: "Île de Drum", ja: "ドラム島編", zh: "磁鼓岛篇", th: "ภาคเกาะดรัม", vi: "Phần Đảo Drum" },
+  "op-alabasta":      { es: "Arabasta", ja: "アラバスタ編", zh: "阿拉巴斯坦篇", th: "ภาคอลาบาสต้า", vi: "Phần Alabasta" },
+  "op-jaya":          { ja: "ジャヤ編", zh: "加亚篇", th: "ภาคจาย่า", vi: "Phần Jaya" },
+  "op-skypiea":       { ja: "空島スカイピア編", zh: "空岛篇", th: "ภาคสกายเปีย", vi: "Phần Skypiea" },
+  "op-longring":      { ja: "ロングリングロングランド編", zh: "长环长岛篇", th: "ภาคลองริงลองแลนด์", vi: "Phần Long Ring Long Land" },
+  "op-water7":        { ja: "ウォーターセブン編", zh: "水之七岛篇", th: "ภาควอเตอร์เซเว่น", vi: "Phần Water 7" },
+  "op-enieslobby":    { ja: "エニエス・ロビー編", zh: "司法岛篇", th: "ภาคเอนิเอสล็อบบี้", vi: "Phần Enies Lobby" },
+  "op-sabaody":       { es: "Archipiélago Sabaody", fr: "Archipel des Sabaody", ja: "シャボンディ諸島編", zh: "香波地群岛篇", th: "ภาคหมู่เกาะชาบอนดี้", vi: "Phần Quần đảo Sabaody" },
+  "op-amazonlily":    { ja: "女ヶ島編", zh: "女儿岛篇", th: "ภาคอเมซอนลิลลี่", vi: "Phần Amazon Lily" },
+  "op-impeldown":     { ja: "インペルダウン編", zh: "推进城篇", th: "ภาคอิมเพลดาวน์", vi: "Phần Impel Down" },
+  "op-marineford":    { ja: "マリンフォード頂上戦争編", zh: "马林梵多顶上战争篇", th: "ภาคมารีนฟอร์ด", vi: "Phần Marineford" },
+  "op-postwar":       { es: "Después de la guerra", fr: "Après-guerre", ja: "3D2Y編", zh: "战后篇", th: "ภาคหลังสงคราม", vi: "Phần Hậu chiến" },
+  "op-punkhazard":    { ja: "パンクハザード編", zh: "庞克哈萨德篇", th: "ภาคพังค์ฮาซาร์ด", vi: "Phần Punk Hazard" },
+  "op-dressrosa":     { ja: "ドレスローザ編", zh: "德雷斯罗萨篇", th: "ภาคเดรสโรซ่า", vi: "Phần Dressrosa" },
+  "op-zou":           { ja: "ゾウ編", zh: "佐乌篇", th: "ภาคโซว", vi: "Phần Zou" },
+  "op-wci":           { es: "Whole Cake Island", fr: "Whole Cake Island", ja: "ホールケーキアイランド編", zh: "蛋糕岛篇", th: "ภาคโฮลเค้กไอแลนด์", vi: "Phần Whole Cake Island" },
+  "op-levely":        { es: "Levely (Reverie)", fr: "Rêverie", ja: "世界会議編", zh: "世界会议篇", th: "ภาคการประชุมโลก (เรเวอรี)", vi: "Phần Hội nghị Thế giới (Reverie)" },
+  "op-wano":          { es: "País de Wano", fr: "Pays des Wa", ja: "ワノ国編", zh: "和之国篇", th: "ภาควาโนะคุนิ", vi: "Phần Wano" },
+  "op-onigashima":    { ja: "鬼ヶ島編", zh: "鬼岛篇", th: "ภาคโอนิกาชิมะ", vi: "Phần Onigashima" },
+  "op-egghead":       { ja: "エッグヘッド編", zh: "蛋头岛篇", th: "ภาคเอ้กเฮด", vi: "Phần Egghead" },
+  "op-godvalley":     { es: "Incidente de God Valley", fr: "Incident de God Valley", ja: "ゴッドバレー事件", zh: "神之谷事件", th: "เหตุการณ์ก็อดแวลลีย์", vi: "Sự kiện God Valley" },
+  "op-elbaf":         { ja: "エルバフ編", zh: "艾尔巴夫篇", th: "ภาคเอลบาฟ", vi: "Phần Elbaf" },
 };
 const sagaGroupLabel = (g: string, lang: LangCode) => SAGA_GROUP_I18N[g]?.[lang] ?? g;
 // Sagas que se llaman igual que su grupo (GT, Daima, películas) usan el nombre traducido del grupo
@@ -7977,6 +8013,16 @@ function MainApp() {
   // Ventana aparte de la vitrina (/?vista=vitrina): muestra solo la vitrina, a pantalla completa
   const vitrinaWindow = new URLSearchParams(window.location.search).get("vista") === "vitrina";
   const [showSagas, setShowSagas] = useState(false);
+  // Colaborador de sagas: su email está en wcf_saga_editors (puede sugerir cambios de saga)
+  const [isSagaEditor, setIsSagaEditor] = useState(false);
+  useEffect(() => {
+    const email = user?.email;
+    if (!email || isAdmin) { setIsSagaEditor(false); return; }
+    let cancel = false;
+    supabase.from("wcf_saga_editors").select("email").eq("email", email).maybeSingle()
+      .then(({ data: row }) => { if (!cancel) setIsSagaEditor(!!row); });
+    return () => { cancel = true; };
+  }, [user?.email, isAdmin]);
   const [showAddSeries, setShowAddSeries] = useState(false);
   const [editSeriesData, setEditSeriesData] = useState<Series|null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -8503,6 +8549,14 @@ function MainApp() {
                   onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
                   {dark ? "☀️ Light mode" : "🌙 Dark mode"}
                 </div>
+                {(isAdmin || isSagaEditor) && (
+                  <div onClick={()=>{setShowUserMenu(false);setShowSagas(true);}}
+                    style={{padding:"10px 14px",cursor:"pointer",fontSize:13,color:"var(--text)",whiteSpace:"nowrap",textAlign:"left"}}
+                    onMouseEnter={e=>e.currentTarget.style.background="var(--bg2)"}
+                    onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                    📖 Sagas
+                  </div>
+                )}
                 {isAdmin && (
                   <div onClick={()=>{setShowUserMenu(false);setShowModeration(true);}}
                     style={{padding:"10px 14px",cursor:"pointer",fontSize:13,color:"var(--text)",whiteSpace:"nowrap",textAlign:"left",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}
@@ -9213,7 +9267,8 @@ function MainApp() {
                     onOpenSagas={()=>setShowSagas(true)} />
                 </div>
               : appContent}
-            {showSagas && isAdmin && <SagasAdmin data={data} onSave={next=>setData(next)} onClose={()=>setShowSagas(false)} />}
+            {showSagas && user && (isAdmin || isSagaEditor) && <SagasAdmin data={data} onSave={next=>setData(next)} onClose={()=>setShowSagas(false)}
+              supabase={supabase} userId={user.id} mode={isAdmin ? "admin" : "editor"} />}
             {!vitrinaWindow && showChangelog && <ChangelogModal digests={digests} onClose={()=>{ localStorage.setItem("wcf_changelog_seen", String(latestId)); if (digests.length > 0) localStorage.setItem("wcf_digest_seen", String(digests[0].id)); setShowChangelog(false); }} />}
             {!vitrinaWindow && showNewsModal && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onOpenCalendar={()=>setShowNewsCalendar(true)} onClose={closeNewsModal} />}
             {showNewsHistory && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onOpenCalendar={()=>setShowNewsCalendar(true)} onClose={()=>setShowNewsHistory(false)} />}
