@@ -8098,6 +8098,11 @@ function MainApp() {
   useEffect(() => {
     if(scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [dbSelectedSeries]);
+  // Al entrar o salir de una serie desde el menú, se quita el filtro de saga que hubiera
+  useEffect(() => {
+    if (dbSeries === "all") setDbSaga("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbSelectedSeries]);
   const [dbActiveCategory, setDbActiveCategory] = useState<CategoryType>("oficial");
   const [dbStudioView, setDbStudioView] = useState(false);
 
@@ -8303,10 +8308,14 @@ function MainApp() {
   const withSaga = (items: FlatFigure[], sagaF: string) => sagaF ? bySagaOrder(items) : items;
   const colOwned = withSaga(applySort(dedupeByFigureId(applyFilters(allFlatWithTags, colSearch, colSeries, colCategory, "owned", colSagaF)), colSort, colSearch), colSagaF);
   const colWishlist = withSaga(applySort(dedupeByFigureId(applyFilters(allFlatWithTags, colSearch, colSeries, colCategory, "wishlist", colSagaF)), colSort, colSearch), colSagaF);
-  const dbFigures = withSaga(applySort(dedupeByFigureId(applyFilters(allFlatWithTags, dbSearch, dbSeries, dbCategory, dbFilter, dbSagaF)), dbSort, dbSearch), dbSagaF);
+  // Saga elegida dentro de una serie abierta desde el menú: se filtra esa serie (y su categoría: oficial o resina)
+  const dbSagaInMenuSeries = dbSagaF !== "" && dbSeries === "all" && !!dbSeriesObj;
+  const dbSeriesEff: number|"all" = dbSagaInMenuSeries && dbSeriesObj ? dbSeriesObj.id : dbSeries;
+  const dbCategoryEff: "all"|CategoryType = dbSagaInMenuSeries && dbSeriesObj && dbCategory === "all" ? dbSeriesObj.category : dbCategory;
+  const dbFigures = withSaga(applySort(dedupeByFigureId(applyFilters(allFlatWithTags, dbSearch, dbSeriesEff, dbCategoryEff, dbFilter, dbSagaF)), dbSort, dbSearch), dbSagaF);
   const dbIsSearchMode = dbSearch.trim()!=="" || dbFilter!=="all" || dbSeries!=="all" || dbCategory!=="all" || dbSagaF!=="";
   const colSagaOpts = isAdmin ? sagasFor(colSeries) : [];
-  const dbSagaOpts  = isAdmin ? sagasFor(dbSeries)  : [];
+  const dbSagaOpts  = isAdmin ? sagasFor(dbSeries !== "all" ? dbSeries : (dbSeriesObj?.id ?? "all")) : [];
 
   const sizeToColumns: Record<string,string> = { s:"repeat(auto-fill,minmax(90px,1fr))", m:"repeat(auto-fill,minmax(130px,1fr))", l:"repeat(auto-fill,minmax(180px,1fr))" };
   const selectStyle: React.CSSProperties = {height:32,padding:"0 6px",fontSize:12,border:"1px solid rgba(255,255,255,0.3)",borderRadius:8,background:"#0196e3",cursor:"pointer",color:"#fff"};
@@ -8522,7 +8531,7 @@ function MainApp() {
           })()}
         </div>
         {/* Collapsible filters row */}
-        {showFilters && <div style={{display:"flex",gap:4,marginTop:6}}>
+        {showFilters && <div style={{display:"flex",flexWrap:"wrap",gap:4,marginTop:6}}>
           {activeTab==="collection" && <>
             <select value={colCategory} onChange={e=>setColCategory(e.target.value as typeof colCategory)} style={{...selectStyle,fontSize:11}}>
               <option value="all">{t("filterCategory")}</option>
@@ -8810,6 +8819,12 @@ function MainApp() {
                   const ownedN = dbFigures.filter(f=>owned.has(f.figure.id)).length;
                   return (
                     <>
+                      {dbSagaInMenuSeries && dbSeriesObj && (
+                        <button onClick={()=>setDbSaga("")}
+                          style={{display:"inline-flex",alignItems:"center",gap:6,marginBottom:10,padding:"6px 12px",borderRadius:8,border:"1px solid var(--border2)",background:"var(--bg)",color:"var(--text)",cursor:"pointer",fontSize:13,fontWeight:600}}>
+                          ← {seriesLabel(dbSeriesObj.name, lang)}
+                        </button>
+                      )}
                       <div style={{fontSize:12,color:"var(--text3)",marginBottom:10}}>{dbFigures.length} {t("figuresCount")} · tienes {ownedN}</div>
                       {sagaSections(dbFigures).map((sec, k) => (
                         <div key={sec.saga?.id ?? `none-${k}`} style={{marginBottom:16}}>
