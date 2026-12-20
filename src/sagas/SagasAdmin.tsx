@@ -8,7 +8,7 @@ import './sagas.css';
 export type Saga = { id: string; group: string; name: string; order: number };
 type Fig = { id: number; name: string; image?: string; saga?: string; sagaCheck?: boolean };
 type FSet = { id: number; name: string; releaseDate?: string; figures: Fig[] };
-export type SagaSeries = { id: number; name: string; category?: string; sets: FSet[]; groups: { sets: FSet[] }[]; sagas?: Saga[] };
+export type SagaSeries = { id: number; name: string; category?: string; sets: FSet[]; groups: { sets: FSet[] }[]; sagas?: Saga[]; /** false = solo admin y colaboradores */ sagasPublic?: boolean };
 
 const PROPOSALS: Proposal[] = [propuestaDragonBall, propuestaOnePiece];
 
@@ -285,10 +285,21 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
               return nf;
             }),
             sagas: proposal.sagas,
+            sagasPublic: false, // privada hasta que se revise y se marque "Visible para todos"
           } as T),
     );
     onSave(next);
     setEdits({});
+  };
+
+  // Visibilidad pública de las sagas de la serie (se aplica a oficial y resina, que comparten nombre)
+  const isPublic = !!series && series.sagasPublic !== false;
+  const togglePublic = (v: boolean) => {
+    if (!series) return;
+    if (dirty) return setNotice({ msg: 'Guarda antes tus cambios pendientes.' });
+    if (v && !window.confirm(`Las sagas de "${series.name}" pasarán a verse en el filtro de la app para todo el mundo. ¿Continuar?`)) return;
+    onSave(data.map(s => (s.name === series.name && s.sagas?.length ? ({ ...s, sagasPublic: v } as T) : s)));
+    setNotice({ msg: v ? `Sagas de ${series.name} visibles para todos.` : `Sagas de ${series.name} ocultas: solo las veis tú y los colaboradores.`, ok: true });
   };
 
   const close = () => {
@@ -334,6 +345,13 @@ export default function SagasAdmin<T extends SagaSeries>({ data, onSave, onClose
               ) : null,
             )}
           </select>
+          {isAdmin && sagas.length > 0 && (
+            <label className="sg-pub" title="Si está desmarcada, el filtro de sagas de esta serie solo lo ves tú y los colaboradores">
+              <input type="checkbox" checked={isPublic} onChange={e => togglePublic(e.target.checked)} />
+              Visible para todos
+            </label>
+          )}
+          {!isAdmin && sagas.length > 0 && !isPublic && <span className="sg-privtag">Privada (en revisión)</span>}
           <div className="sg-actions">
             {isAdmin && (
               <button className={showReview ? 'sg-on' : ''} onClick={() => setShowReview(v => !v)} title="Sugerencias de los colaboradores">

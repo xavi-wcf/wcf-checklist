@@ -1240,7 +1240,7 @@ interface Figure { id: number; name: string; emoji: string; image?: string; tags
 interface FigureSet { id: number; name: string; releaseDate?: string; seriesLogo?: string; image?: string; figures: Figure[]; }
 interface FigureGroup { id: number; name: string; logo?: string; sets: FigureSet[]; }
 interface Saga { id: string; group: string; name: string; order: number; }
-interface Series { id: number; name: string; emoji: string; logo?: string; logoHeader?: string; bgImage?: string; color: string; category: CategoryType; sets: FigureSet[]; groups: FigureGroup[]; sagas?: Saga[]; /* de momento solo lo usa el admin */ }
+interface Series { id: number; name: string; emoji: string; logo?: string; logoHeader?: string; bgImage?: string; color: string; category: CategoryType; sets: FigureSet[]; groups: FigureGroup[]; sagas?: Saga[]; sagasPublic?: boolean; /* false = sagas solo visibles para admin y colaboradores */ }
 
 // ============================================================
 //  INITIAL DATA
@@ -8348,12 +8348,14 @@ function MainApp() {
   }, [lang, dbSearch, colSearch]);
 
   // ── Sagas: mapa id -> saga de todas las series, y lista de sagas de la serie elegida (oficial + resina juntas) ──
-  const sagaById = new Map<string, Saga>(data.flatMap(s => s.sagas ?? []).map(sg => [sg.id, sg] as [string, Saga]));
+  // Series cuyas sagas puede ver este usuario (las marcadas como privadas, solo admin y colaboradores)
+  const sagaVisible = (s: Series) => isAdmin || isSagaEditor || s.sagasPublic !== false;
+  const sagaById = new Map<string, Saga>(data.filter(sagaVisible).flatMap(s => s.sagas ?? []).map(sg => [sg.id, sg] as [string, Saga]));
   const sagasFor = (seriesF: number|"all"): Saga[] => {
     if (seriesF === "all") return [];
     const name = data.find(s => s.id === seriesF)?.name;
     const m = new Map<string, Saga>();
-    data.filter(s => s.name === name).forEach(s => (s.sagas ?? []).forEach(sg => m.set(sg.id, sg)));
+    data.filter(s => s.name === name && sagaVisible(s)).forEach(s => (s.sagas ?? []).forEach(sg => m.set(sg.id, sg)));
     return [...m.values()].sort((a, b) => a.order - b.order);
   };
   const sagaMatches = (figure: Figure, sagaF: string) => {

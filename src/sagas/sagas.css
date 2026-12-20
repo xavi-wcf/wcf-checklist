@@ -57,3 +57,7 @@
 .sg-sugg-txt{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px}
 .sg-sugg-btns{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:600px){.sg-sugg{flex-wrap:wrap}.sg-sugg-btns{width:100%}}
+
+.sg-pub{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;background:#ffffff1f;border:1px solid #ffffff40;border-radius:10px;padding:6px 10px}
+.sg-pub input{width:18px;height:18px;accent-color:#fbd100}
+.sg-privtag{font-size:12px;font-weight:700;background:#fbd100;color:#1a1a1a;border-radius:8px;padding:3px 8px}
