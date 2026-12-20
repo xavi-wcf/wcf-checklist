@@ -1106,6 +1106,10 @@ const formatShare = (s: number): string => s < 10 ? String(Math.round(s * 10) / 
 const RARITY_ICON: Record<RarityTier,string> = { legendary: "💎", rare: "⭐", uncommon: "🔹", common: "⚪" };
 const RARITY_COLOR: Record<RarityTier,string> = { legendary: "#a855f7", rare: "#f59e0b", uncommon: "#0196e3", common: "#9ca3af" };
 
+// Sagas (de momento solo admin): mapa id -> saga y acción al pulsar la saga en la ficha de una figura
+type SagaInfo = { byId: Map<string, Saga>; enabled: boolean; onPick: (sagaId: string, seriesName: string) => void };
+const SagaCtx = createContext<SagaInfo>({ byId: new Map(), enabled: false, onPick: () => {} });
+
 const UserInfoCtx = createContext<{email:string|null; name:string|null; avatar:string|null}>({email:null, name:null, avatar:null});
 const useUserInfo = () => useContext(UserInfoCtx);
 
@@ -6374,6 +6378,8 @@ function FigureDetailModal({ figure, set, series, isOwned, isWished, onToggle, o
   const { t, lang } = useTr();
   const { dates: ownedDates, setDate: setOwnedDate, collectors, figureOwned } = useContext(OwnedMetaCtx);
   const rarity = rarityOf(figureOwned[figure.id] ?? 0, collectors);
+  const sagaInfo = useContext(SagaCtx);
+  const figSaga = sagaInfo.enabled && figure.saga ? sagaInfo.byId.get(figure.saga) : undefined;
   const formatDate = (d?: string) => { if(!d) return null; const [y,m]=d.split("-"); return `${T.months[lang][parseInt(m)-1]} ${y}`; };
   const { photos } = useFigurePhotos(figure.id);
   const [uploading, setUploading] = useState(false);
@@ -6493,6 +6499,17 @@ function FigureDetailModal({ figure, set, series, isOwned, isWished, onToggle, o
               <div style={{fontSize:10,color:"var(--text4)"}}>{t("communityWishLabel")}</div>
             </div>
           </div>
+          {figSaga && (
+            <button onClick={()=>{ sagaInfo.onPick(figSaga.id, series.name); onClose(); }} title="Ver todas las figuras de esta saga"
+              style={{display:"flex",alignItems:"center",gap:8,width:"100%",marginBottom:10,padding:"7px 10px",borderRadius:8,border:"1px solid #0196e355",background:"#0196e314",cursor:"pointer",textAlign:"left",color:"var(--text)"}}>
+              <span style={{fontSize:16}}>📖</span>
+              <span style={{minWidth:0,flex:1}}>
+                <span style={{display:"block",fontSize:12,fontWeight:700,color:"#0174b0"}}>{figSaga.name}</span>
+                <span style={{display:"block",fontSize:11,color:"var(--text3)"}}>{figSaga.group} · ver todas</span>
+              </span>
+              <span style={{fontSize:12,color:"#0196e3"}}>›</span>
+            </button>
+          )}
           {rarity && (
             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:14,padding:"8px 10px",borderRadius:8,border:`1px solid ${RARITY_COLOR[rarity.tier]}55`,background:`${RARITY_COLOR[rarity.tier]}14`}}>
               <span style={{fontSize:18}}>{RARITY_ICON[rarity.tier]}</span>
@@ -8059,6 +8076,7 @@ function MainApp() {
   const [expandedSeries, setExpandedSeries] = useState<Set<string>>(new Set());
   const toggleSeriesExpanded = (id: string) => setExpandedSeries(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const [colSeries,  setColSeries]  = useState<number|"all">("all");
+  const [colSaga,    setColSaga]    = useState("");   // "" · id de saga · "g:<grupo>" (solo admin de momento)
   const [colCategory, setColCategory] = useState<"all"|CategoryType>("all");
 
   const [dbSearch,   setDbSearch]   = useState("");
@@ -8069,6 +8087,7 @@ function MainApp() {
   const [confirmFigure, setConfirmFigure] = useState<ConfirmFigure|null>(null);
   const [detailFigureCol, setDetailFigureCol] = useState<{figure:Figure;series:Series;set:FigureSet}|null>(null);
   const [dbSeries,   setDbSeries]   = useState<number|"all">("all");
+  const [dbSaga,     setDbSaga]     = useState("");
   const [dbCategory, setDbCategory] = useState<"all"|CategoryType>("all");
   const [dbSelectedSeries, setDbSelectedSeries] = useState<number|null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -8185,9 +8204,59 @@ function MainApp() {
     }
   }, [lang, dbSearch, colSearch]);
 
-  const applyFilters = (items: FlatFigure[], search: string, seriesF: number|"all", catF: "all"|CategoryType, statusF: string) =>
+  // ── Sagas: mapa id -> saga de todas las series, y lista de sagas de la serie elegida (oficial + resina juntas) ──
+  const sagaById = new Map<string, Saga>(data.flatMap(s => s.sagas ?? []).map(sg => [sg.id, sg] as [string, Saga]));
+  const sagasFor = (seriesF: number|"all"): Saga[] => {
+    if (seriesF === "all") return [];
+    const name = data.find(s => s.id === seriesF)?.name;
+    const m = new Map<string, Saga>();
+    data.filter(s => s.name === name).forEach(s => (s.sagas ?? []).forEach(sg => m.set(sg.id, sg)));
+    return [...m.values()].sort((a, b) => a.order - b.order);
+  };
+  const sagaMatches = (figure: Figure, sagaF: string) => {
+    if (!sagaF) return true;
+    const sg = figure.saga ? sagaById.get(figure.saga) : undefined;
+    if (!sg) return false;
+    return sagaF.startsWith("g:") ? sg.group === sagaF.slice(2) : sg.id === sagaF;
+  };
+  // Con filtro de saga: orden cronológico por saga (y dentro, por fecha)
+  const bySagaOrder = (items: FlatFigure[]) =>
+    [...items].sort((a, b) => (sagaById.get(a.figure.saga ?? "")?.order ?? 999) - (sagaById.get(b.figure.saga ?? "")?.order ?? 999));
+  const sagaSelectOptions = (list: Saga[]) => {
+    const groups = [...new Set(list.map(sg => sg.group))];
+    return groups.map(g => (
+      <optgroup key={g} label={g}>
+        <option value={`g:${g}`}>Todo {g}</option>
+        {list.filter(sg => sg.group === g && sg.name !== g).map(sg => <option key={sg.id} value={sg.id}>{sg.name}</option>)}
+      </optgroup>
+    ));
+  };
+  // Agrupa una lista (ya ordenada por saga) en bloques con título por saga
+  const sagaSections = (items: FlatFigure[]) => {
+    const out: { saga?: Saga; items: FlatFigure[] }[] = [];
+    for (const it of items) {
+      const sg = sagaById.get(it.figure.saga ?? "");
+      const last = out[out.length - 1];
+      if (last && last.saga?.id === sg?.id) last.items.push(it); else out.push({ saga: sg, items: [it] });
+    }
+    return out;
+  };
+  const sagaHeader = (sg: Saga | undefined, count: number, ownedCount?: number) => (
+    <div style={{display:"flex",alignItems:"center",gap:8,margin:"4px 2px 8px",fontSize:13,fontWeight:700,color:"var(--text)"}}>
+      <span>📖 {sg ? sg.name : "Sin saga"}</span>
+      {sg && sg.group !== sg.name && <span style={{fontSize:11,fontWeight:500,color:"var(--text3)"}}>{sg.group}</span>}
+      <span style={{fontSize:11,color:"var(--text3)",background:"var(--bg2)",padding:"1px 8px",borderRadius:10,fontWeight:600}}>
+        {ownedCount !== undefined ? `${ownedCount}/${count}` : count}
+      </span>
+    </div>
+  );
+  const colSagaF = isAdmin ? colSaga : "";
+  const dbSagaF  = isAdmin ? dbSaga  : "";
+
+  const applyFilters = (items: FlatFigure[], search: string, seriesF: number|"all", catF: "all"|CategoryType, statusF: string, sagaF: string = "") =>
     items.filter(({figure,series}) => {
       if (catF !== "all" && series.category !== catF) return false;
+      if (!sagaMatches(figure, sagaF)) return false;
       if (seriesF !== "all" && series.id !== seriesF && data.find(s=>s.id===seriesF)?.name !== series.name) return false;
       if (statusF === "owned") return owned.has(figure.id);
       if (statusF === "wishlist") return wishlist.has(figure.id) && !owned.has(figure.id);
@@ -8231,10 +8300,13 @@ function MainApp() {
     return items.filter(({figure}) => { if (seen.has(figure.id)) return false; seen.add(figure.id); return true; });
   };
 
-  const colOwned = applySort(dedupeByFigureId(applyFilters(allFlatWithTags, colSearch, colSeries, colCategory, "owned")), colSort, colSearch);
-  const colWishlist = applySort(dedupeByFigureId(applyFilters(allFlatWithTags, colSearch, colSeries, colCategory, "wishlist")), colSort, colSearch);
-  const dbFigures = applySort(dedupeByFigureId(applyFilters(allFlatWithTags, dbSearch, dbSeries, dbCategory, dbFilter)), dbSort, dbSearch);
-  const dbIsSearchMode = dbSearch.trim()!=="" || dbFilter!=="all" || dbSeries!=="all" || dbCategory!=="all";
+  const withSaga = (items: FlatFigure[], sagaF: string) => sagaF ? bySagaOrder(items) : items;
+  const colOwned = withSaga(applySort(dedupeByFigureId(applyFilters(allFlatWithTags, colSearch, colSeries, colCategory, "owned", colSagaF)), colSort, colSearch), colSagaF);
+  const colWishlist = withSaga(applySort(dedupeByFigureId(applyFilters(allFlatWithTags, colSearch, colSeries, colCategory, "wishlist", colSagaF)), colSort, colSearch), colSagaF);
+  const dbFigures = withSaga(applySort(dedupeByFigureId(applyFilters(allFlatWithTags, dbSearch, dbSeries, dbCategory, dbFilter, dbSagaF)), dbSort, dbSearch), dbSagaF);
+  const dbIsSearchMode = dbSearch.trim()!=="" || dbFilter!=="all" || dbSeries!=="all" || dbCategory!=="all" || dbSagaF!=="";
+  const colSagaOpts = isAdmin ? sagasFor(colSeries) : [];
+  const dbSagaOpts  = isAdmin ? sagasFor(dbSeries)  : [];
 
   const sizeToColumns: Record<string,string> = { s:"repeat(auto-fill,minmax(90px,1fr))", m:"repeat(auto-fill,minmax(130px,1fr))", l:"repeat(auto-fill,minmax(180px,1fr))" };
   const selectStyle: React.CSSProperties = {height:32,padding:"0 6px",fontSize:12,border:"1px solid rgba(255,255,255,0.3)",borderRadius:8,background:"#0196e3",cursor:"pointer",color:"#fff"};
@@ -8439,8 +8511,8 @@ function MainApp() {
           {/* Filter toggle button */}
           {(() => {
             const hasActiveFilters = activeTab==="collection"
-              ? colCategory!=="all" || colSeries!=="all" || colSort!=="date" || colSize!=="m"
-              : dbCategory!=="all" || dbSeries!=="all" || dbSort!=="date" || dbSize!=="s" || dbFilter!=="all";
+              ? colCategory!=="all" || colSeries!=="all" || colSort!=="date" || colSize!=="m" || colSagaF!==""
+              : dbCategory!=="all" || dbSeries!=="all" || dbSort!=="date" || dbSize!=="s" || dbFilter!=="all" || dbSagaF!=="";
             return (
               <button onClick={()=>setShowFilters(f=>!f)}
                 style={{height:32,padding:"0 10px",borderRadius:8,border:`1px solid ${hasActiveFilters?"#fcd34d":"rgba(255,255,255,0.3)"}`,background:hasActiveFilters?"rgba(252,211,77,0.2)":"rgba(255,255,255,0.1)",color:hasActiveFilters?"#fcd34d":"rgba(255,255,255,0.8)",cursor:"pointer",fontSize:14,display:"flex",alignItems:"center",gap:4}}>
@@ -8457,10 +8529,16 @@ function MainApp() {
               <option value="oficial">{t("officialBadge")}</option>
               <option value="resina">{t("resinBadge")}</option>
             </select>
-            <select value={colSeries} onChange={e=>setColSeries(e.target.value==="all"?"all":Number(e.target.value))} style={{...selectStyle,fontSize:11}}>
+            <select value={colSeries} onChange={e=>{setColSeries(e.target.value==="all"?"all":Number(e.target.value));setColSaga("");}} style={{...selectStyle,fontSize:11}}>
               <option value="all">{t("filterSeries")}</option>
               {uniqSeries.map(s=><option key={s.id} value={s.id}>{seriesLabel(s.name, lang)}</option>)}
             </select>
+            {colSagaOpts.length>0 && (
+              <select value={colSaga} onChange={e=>setColSaga(e.target.value)} style={{...selectStyle,fontSize:11,maxWidth:130}} title="Saga">
+                <option value="">Saga</option>
+                {sagaSelectOptions(colSagaOpts)}
+              </select>
+            )}
             <select value={colSort} onChange={e=>setColSort(e.target.value as typeof colSort)} style={{...selectStyle,fontSize:11}}>
               <option value="date">📅</option>
               <option value="alpha">A/Z</option>
@@ -8480,10 +8558,16 @@ function MainApp() {
               <option value="oficial">{t("officialBadge")}</option>
               <option value="resina">{t("resinBadge")}</option>
             </select>
-            <select value={dbSeries} onChange={e=>setDbSeries(e.target.value==="all"?"all":Number(e.target.value))} style={{...selectStyle,fontSize:11}}>
+            <select value={dbSeries} onChange={e=>{setDbSeries(e.target.value==="all"?"all":Number(e.target.value));setDbSaga("");}} style={{...selectStyle,fontSize:11}}>
               <option value="all">{t("filterSeries")}</option>
               {uniqSeries.map(s=><option key={s.id} value={s.id}>{seriesLabel(s.name, lang)}</option>)}
             </select>
+            {dbSagaOpts.length>0 && (
+              <select value={dbSaga} onChange={e=>setDbSaga(e.target.value)} style={{...selectStyle,fontSize:11,maxWidth:130}} title="Saga">
+                <option value="">Saga</option>
+                {sagaSelectOptions(dbSagaOpts)}
+              </select>
+            )}
             <select value={dbSort} onChange={e=>setDbSort(e.target.value as "alpha"|"date")} style={{...selectStyle,fontSize:11}}>
               <option value="date">📅</option>
               <option value="alpha">A/Z</option>
@@ -8616,6 +8700,18 @@ function MainApp() {
                   };
                   const gridCols = `repeat(auto-fill, minmax(${colSize==="s"?70:colSize==="m"?95:130}px, 1fr))`;
 
+                  // Filtro de saga: bloques con título por saga, en orden cronológico
+                  if (colSagaF) {
+                    return sagaSections(activeItems).map((sec, i) => (
+                      <div key={sec.saga?.id ?? `none-${i}`} style={{marginBottom:14}}>
+                        {sagaHeader(sec.saga, sec.items.length)}
+                        <div style={{display:"grid",gridTemplateColumns:gridCols,gap:8}}>
+                          {sec.items.map(renderColCard)}
+                        </div>
+                      </div>
+                    ));
+                  }
+
                   // Sorted by obtained date: one timeline grouped by month instead of by series.
                   if (mode==="owned" && (colSort==="gotNew"||colSort==="gotOld")) {
                     const months: { key: string; items: typeof activeItems }[] = [];
@@ -8692,9 +8788,8 @@ function MainApp() {
               <div style={{textAlign:"center",padding:"4rem 1rem",color:"var(--text4)",fontSize:14}}>{t("noResults")}</div>
             ) : (
               <div>
-                <div style={{fontSize:12,color:"var(--text3)",marginBottom:8}}>{dbFigures.length} {t("figuresCount")}</div>
-                <div style={{display:"grid",gridTemplateColumns:sizeToColumns[dbSize],gap:8}}>
-                  {dbFigures.map(({figure,set,series,groupName})=>(
+                {(() => {
+                  const card = ({figure,set,series,groupName}: FlatFigure)=>(
                     <SearchResultCard key={figure.id} figure={figure} series={series} set={set} groupName={groupName}
                       isOwned={owned.has(figure.id)} isWished={wishlist.has(figure.id)&&!owned.has(figure.id)}
                       onToggle={()=>toggleWithAuth(figure.id)} onToggleWish={()=>toggleWishWithAuth(figure.id)}
@@ -8705,8 +8800,26 @@ function MainApp() {
                         const grp = seriesObj?.groups.find(g=>g.sets.some(st=>st.id===set.id));
                         updateFigure(series.id, set.id, figure.id, f, grp?.id);
                       }} />
-                  ))}
-                </div>
+  );
+                  if (!dbSagaF) return (
+                    <>
+                      <div style={{fontSize:12,color:"var(--text3)",marginBottom:8}}>{dbFigures.length} {t("figuresCount")}</div>
+                      <div style={{display:"grid",gridTemplateColumns:sizeToColumns[dbSize],gap:8}}>{dbFigures.map(card)}</div>
+                    </>
+                  );
+                  const ownedN = dbFigures.filter(f=>owned.has(f.figure.id)).length;
+                  return (
+                    <>
+                      <div style={{fontSize:12,color:"var(--text3)",marginBottom:10}}>{dbFigures.length} {t("figuresCount")} · tienes {ownedN}</div>
+                      {sagaSections(dbFigures).map((sec, k) => (
+                        <div key={sec.saga?.id ?? `none-${k}`} style={{marginBottom:16}}>
+                          {sagaHeader(sec.saga, sec.items.length, sec.items.filter(f=>owned.has(f.figure.id)).length)}
+                          <div style={{display:"grid",gridTemplateColumns:sizeToColumns[dbSize],gap:8}}>{sec.items.map(card)}</div>
+                        </div>
+                      ))}
+                    </>
+                  );
+                })()}
               </div>
             )
           ) : dbSeriesObj ? (
@@ -8974,6 +9087,11 @@ function MainApp() {
         <SeriesDataCtx.Provider value={data}>
           <NewFigureCtx.Provider value={newFigureIds}>
           <OwnedMetaCtx.Provider value={{ dates: ownedDates, setDate: setOwnedDate, collectors: communityCollectors, figureOwned: communityOwned }}>
+          <SagaCtx.Provider value={{ byId: sagaById, enabled: isAdmin, onPick: (sagaId, seriesName) => {
+            const sid = data.find(s => s.name === seriesName && (s.sagas ?? []).some(sg => sg.id === sagaId))?.id ?? data.find(s => s.name === seriesName)?.id;
+            if (sid === undefined) return;
+            setActiveTab("database"); setDbSeries(sid); setDbSaga(sagaId); setDbSearch(""); setShowFilters(true);
+          } }}>
           <DragCtx.Provider value={{dragging:dragState, setDragging:setDragState}}>
             {vitrinaWindow && ready && isAdmin && user
               ? <div style={{position:"fixed",inset:0,overflow:"auto",background:"var(--bg)",zIndex:100}}>
@@ -8988,6 +9106,7 @@ function MainApp() {
             {showNewsHistory && <NewsModal favItems={newsItems} allItems={newsAllItems} data={data} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onOpenCalendar={()=>setShowNewsCalendar(true)} onClose={()=>setShowNewsHistory(false)} />}
             {showNewsCalendar && <NewsCalendarModal data={data} onSetAnnounced={isAdmin ? setFiguresAnnounced : undefined} onOpenDetail={(figureId)=>{ const ctx = findFigureContext(data, Number(figureId)); if (ctx) setDetailFigureCol(ctx); }} onClose={()=>setShowNewsCalendar(false)} />}
           </DragCtx.Provider>
+          </SagaCtx.Provider>
           </OwnedMetaCtx.Provider>
           </NewFigureCtx.Provider>
         </SeriesDataCtx.Provider>
