@@ -941,8 +941,6 @@ const T = {
   rarityCommon:   { es: "Común", en: "Common", th: "ทั่วไป", fr: "Commune", vi: "Phổ biến", ja: "ありふれた", zh: "常见" },
   sagaFilter:     { es: "Saga", en: "Saga", th: "ภาค", fr: "Saga", vi: "Phần", ja: "編", zh: "篇章" },
   sagaNone:       { es: "Sin saga", en: "No saga", th: "ไม่มีภาค", fr: "Sans saga", vi: "Không có phần", ja: "編なし", zh: "无篇章" },
-  sagaMisc:       { es: "Varios", en: "Miscellaneous", th: "อื่นๆ", fr: "Divers", vi: "Khác", ja: "その他", zh: "其他" },
-  sagaOtherGroup: { es: "Otros", en: "Other", th: "อื่นๆ", fr: "Autres", vi: "Khác", ja: "その他", zh: "其他" },
   sagaSeeAll:     { es: "ver todas", en: "see all", th: "ดูทั้งหมด", fr: "tout voir", vi: "xem tất cả", ja: "すべて見る", zh: "查看全部" },
   sagaSeeAllTitle:{ es: "Ver todas las figuras de esta saga", en: "See every figure from this saga", th: "ดูฟิกเกอร์ทั้งหมดในภาคนี้", fr: "Voir toutes les figurines de cette saga", vi: "Xem tất cả mô hình của phần này", ja: "この編のフィギュアをすべて見る", zh: "查看该篇章的全部手办" },
   sagaAllGroup: {
@@ -1132,8 +1130,43 @@ const RARITY_COLOR: Record<RarityTier,string> = { legendary: "#a855f7", rare: "#
 
 // Sagas (de momento solo admin): mapa id -> saga y acción al pulsar la saga en la ficha de una figura
 type SagaInfo = { byId: Map<string, Saga>; enabled: boolean; onPick: (sagaId: string, seriesName: string) => void };
-const sagaLabel = (sg: Saga, t: (k: TKey, ...a: unknown[]) => string) => sg.id === "misc" ? t("sagaMisc") : sg.name;
-const sagaGroupLabel = (g: string, t: (k: TKey, ...a: unknown[]) => string) => g === "Otros" ? t("sagaOtherGroup") : g;
+// Nombres de sagas y grupos traducidos (el inglés es el nombre guardado en el catálogo).
+// Para añadir sagas de otra serie (One Piece…), basta con añadir sus ids aquí.
+type SagaNames = Partial<Record<LangCode, string>>;
+const SAGA_GROUP_I18N: Record<string, SagaNames> = {
+  "Dragon Ball":              { ja: "ドラゴンボール", zh: "龙珠" },
+  "Dragon Ball Z":            { ja: "ドラゴンボールZ", zh: "龙珠Z" },
+  "Dragon Ball GT":           { ja: "ドラゴンボールGT", zh: "龙珠GT" },
+  "Dragon Ball Super":        { ja: "ドラゴンボール超", zh: "龙珠超" },
+  "Dragon Ball Daima":        { ja: "ドラゴンボールDAIMA", zh: "龙珠大魔" },
+  "Dragon Ball Movies":       { es: "Películas de Dragon Ball", fr: "Films Dragon Ball", ja: "ドラゴンボール 劇場版", zh: "龙珠 剧场版", th: "Dragon Ball เดอะมูฟวี่", vi: "Dragon Ball – Phim điện ảnh" },
+  "Dragon Ball Z Movies":     { es: "Películas de Dragon Ball Z", fr: "Films Dragon Ball Z", ja: "ドラゴンボールZ 劇場版", zh: "龙珠Z 剧场版", th: "Dragon Ball Z เดอะมูฟวี่", vi: "Dragon Ball Z – Phim điện ảnh" },
+  "Dragon Ball Super Movies": { es: "Películas de Dragon Ball Super", fr: "Films Dragon Ball Super", ja: "ドラゴンボール超 劇場版", zh: "龙珠超 剧场版", th: "Dragon Ball Super เดอะมูฟวี่", vi: "Dragon Ball Super – Phim điện ảnh" },
+  "Otros":                    { es: "Otros", en: "Other", fr: "Autres", ja: "その他", zh: "其他", th: "อื่นๆ", vi: "Khác" },
+};
+const SAGA_I18N: Record<string, SagaNames> = {
+  "db-pilaf":         { es: "Emperador Pilaf", fr: "Empereur Pilaf", ja: "ピラフ編", zh: "皮拉夫篇", th: "ภาคจักรพรรดิพิลาฟ", vi: "Phần Hoàng đế Pilaf" },
+  "db-21wt":          { es: "21º Torneo de Artes Marciales", fr: "21e Championnat du monde", ja: "第21回天下一武道会編", zh: "第21届天下第一武道会篇", th: "ภาคการแข่งขันศิลปะการต่อสู้ครั้งที่ 21", vi: "Phần Đại hội võ thuật lần thứ 21" },
+  "db-redribbon":     { es: "Patrulla Roja", fr: "Armée du Ruban Rouge", ja: "レッドリボン軍編", zh: "红缎带军篇", th: "ภาคกองทัพเรดริบบอน", vi: "Phần Quân đoàn Ruy băng Đỏ" },
+  "db-baba":          { es: "Uranai Baba", fr: "Baba la voyante", ja: "占いババ編", zh: "占卜婆婆篇", th: "ภาคยายทำนาย", vi: "Phần Bà Thầy bói" },
+  "db-22wt":          { es: "22º Torneo de Artes Marciales", fr: "22e Championnat du monde", ja: "第22回天下一武道会編", zh: "第22届天下第一武道会篇", th: "ภาคการแข่งขันศิลปะการต่อสู้ครั้งที่ 22", vi: "Phần Đại hội võ thuật lần thứ 22" },
+  "db-kingpiccolo":   { es: "Piccolo Daimaō", fr: "Piccolo Daimaô", ja: "ピッコロ大魔王編", zh: "比克大魔王篇", th: "ภาคราชาปิคโกโร่", vi: "Phần Đại ma vương Piccolo" },
+  "db-23wt":          { es: "23º Torneo (Piccolo Jr.)", fr: "23e Championnat du monde (Piccolo Jr.)", ja: "第23回天下一武道会編", zh: "第23届天下第一武道会篇", th: "ภาคการแข่งขันครั้งที่ 23 (ปิคโกโร่ จูเนียร์)", vi: "Phần Đại hội võ thuật lần thứ 23 (Piccolo Jr.)" },
+  "dbz-saiyan":       { es: "Saiyans", fr: "Saiyans", ja: "サイヤ人編", zh: "赛亚人篇", th: "ภาคชาวไซย่า", vi: "Phần người Saiyan" },
+  "dbz-frieza":       { es: "Freezer (Namek)", fr: "Freezer (Namek)", ja: "フリーザ編", zh: "弗利萨篇（那美克星）", th: "ภาคฟรีสเซอร์ (นาเม็ก)", vi: "Phần Frieza (Namek)" },
+  "dbz-cell":         { es: "Androides y Cell", fr: "Cyborgs et Cell", ja: "人造人間・セル編", zh: "人造人·沙鲁篇", th: "ภาคมนุษย์ดัดแปลงและเซล", vi: "Phần Người máy và Cell" },
+  "dbz-buu":          { es: "Majin Boo", fr: "Majin Boo", ja: "魔人ブウ編", zh: "魔人布欧篇", th: "ภาคจอมมารบู", vi: "Phần Ma Buu" },
+  "dbs-beerus":       { es: "Bills, Dios de la Destrucción", fr: "Beerus, dieu de la destruction", ja: "破壊神ビルス編", zh: "破坏神比鲁斯篇", th: "ภาคเทพเจ้าแห่งการทำลายบิรุส", vi: "Phần Thần hủy diệt Beerus" },
+  "dbs-goldenfrieza": { es: "Freezer Dorado", fr: "Golden Freezer", ja: "復活の「F」編", zh: "黄金弗利萨篇", th: "ภาคโกลเด้นฟรีสเซอร์", vi: "Phần Frieza Hoàng kim" },
+  "dbs-u6":           { es: "Universo 6", fr: "Univers 6", ja: "第6宇宙編", zh: "第6宇宙篇", th: "ภาคจักรวาลที่ 6", vi: "Phần Vũ trụ 6" },
+  "dbs-futuretrunks": { es: "Trunks del Futuro (Goku Black)", fr: "Trunks du futur (Black Goku)", ja: "未来トランクス編", zh: "未来特兰克斯篇（黑悟空）", th: "ภาคทรังคซ์จากอนาคต (โกคูแบล็ค)", vi: "Phần Trunks tương lai (Goku Black)" },
+  "dbs-top":          { es: "Torneo del Poder", fr: "Tournoi du Pouvoir", ja: "宇宙サバイバル編", zh: "宇宙生存篇（力量大赛）", th: "ภาคการแข่งขันแห่งพลัง", vi: "Phần Giải đấu Sức mạnh" },
+  "dbs-manga":        { es: "Moro y Granolah (manga)", fr: "Moro et Granolah (manga)", ja: "モロ・グラノラ編（漫画）", zh: "摩洛·格兰诺拉篇（漫画）", th: "ภาคโมโร่และกราโนล่า (มังงะ)", vi: "Phần Moro và Granolah (manga)" },
+  "misc":             { es: "Varios", en: "Miscellaneous", fr: "Divers", ja: "その他", zh: "其他", th: "อื่นๆ", vi: "Khác" },
+};
+const sagaGroupLabel = (g: string, lang: LangCode) => SAGA_GROUP_I18N[g]?.[lang] ?? g;
+// Sagas que se llaman igual que su grupo (GT, Daima, películas) usan el nombre traducido del grupo
+const sagaLabel = (sg: Saga, lang: LangCode) => SAGA_I18N[sg.id]?.[lang] ?? (sg.name === sg.group ? sagaGroupLabel(sg.group, lang) : sg.name);
 const SagaCtx = createContext<SagaInfo>({ byId: new Map(), enabled: false, onPick: () => {} });
 
 const UserInfoCtx = createContext<{email:string|null; name:string|null; avatar:string|null}>({email:null, name:null, avatar:null});
@@ -6530,8 +6563,8 @@ function FigureDetailModal({ figure, set, series, isOwned, isWished, onToggle, o
               style={{display:"flex",alignItems:"center",gap:8,width:"100%",marginBottom:10,padding:"7px 10px",borderRadius:8,border:"1px solid #0196e355",background:"#0196e314",cursor:"pointer",textAlign:"left",color:"var(--text)"}}>
               <span style={{fontSize:16}}>📖</span>
               <span style={{minWidth:0,flex:1}}>
-                <span style={{display:"block",fontSize:12,fontWeight:700,color:"#0174b0"}}>{sagaLabel(figSaga, t)}</span>
-                <span style={{display:"block",fontSize:11,color:"var(--text3)"}}>{sagaGroupLabel(figSaga.group, t)} · {t("sagaSeeAll")}</span>
+                <span style={{display:"block",fontSize:12,fontWeight:700,color:"#0174b0"}}>{sagaLabel(figSaga, lang)}</span>
+                <span style={{display:"block",fontSize:11,color:"var(--text3)"}}>{sagaGroupLabel(figSaga.group, lang)} · {t("sagaSeeAll")}</span>
               </span>
               <span style={{fontSize:12,color:"#0196e3"}}>›</span>
             </button>
@@ -8256,9 +8289,9 @@ function MainApp() {
   const sagaSelectOptions = (list: Saga[]) => {
     const groups = [...new Set(list.map(sg => sg.group))];
     return groups.map(g => (
-      <optgroup key={g} label={sagaGroupLabel(g, t)}>
-        <option value={`g:${g}`}>{t("sagaAllGroup", sagaGroupLabel(g, t))}</option>
-        {list.filter(sg => sg.group === g && sg.name !== g).map(sg => <option key={sg.id} value={sg.id}>{sagaLabel(sg, t)}</option>)}
+      <optgroup key={g} label={sagaGroupLabel(g, lang)}>
+        <option value={`g:${g}`}>{t("sagaAllGroup", sagaGroupLabel(g, lang))}</option>
+        {list.filter(sg => sg.group === g && sg.name !== g).map(sg => <option key={sg.id} value={sg.id}>{sagaLabel(sg, lang)}</option>)}
       </optgroup>
     ));
   };
@@ -8274,8 +8307,8 @@ function MainApp() {
   };
   const sagaHeader = (sg: Saga | undefined, count: number, ownedCount?: number) => (
     <div style={{display:"flex",alignItems:"center",gap:8,margin:"4px 2px 8px",fontSize:13,fontWeight:700,color:"var(--text)"}}>
-      <span>📖 {sg ? sagaLabel(sg, t) : t("sagaNone")}</span>
-      {sg && sg.group !== sg.name && <span style={{fontSize:11,fontWeight:500,color:"var(--text3)"}}>{sagaGroupLabel(sg.group, t)}</span>}
+      <span>📖 {sg ? sagaLabel(sg, lang) : t("sagaNone")}</span>
+      {sg && sg.group !== sg.name && <span style={{fontSize:11,fontWeight:500,color:"var(--text3)"}}>{sagaGroupLabel(sg.group, lang)}</span>}
       <span style={{fontSize:11,color:"var(--text3)",background:"var(--bg2)",padding:"1px 8px",borderRadius:10,fontWeight:600}}>
         {ownedCount !== undefined ? `${ownedCount}/${count}` : count}
       </span>
