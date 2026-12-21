@@ -398,7 +398,7 @@ const CANONICAL_ORIGIN = "https://www.wcfchecklist.com";
 // Redes sociales
 const INSTAGRAM_URL = "https://www.instagram.com/wcfchecklist/";
 const FACEBOOK_URL = "https://www.facebook.com/wcfchecklist";
-const REDNOTE_URL = "http://xhslink.com/m/2VwSHAk1qqa"; // RedNote / Xiaohongshu (小红书) profile
+const REDNOTE_URL = "http://xhslink.com/m/4I7O4NALoyO"; // RedNote / Xiaohongshu (小红书) profile
 
 function InstagramIcon({ size = 18 }: { size?: number }) {
   return (
