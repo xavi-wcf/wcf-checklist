@@ -2769,6 +2769,8 @@ const SERIES_NAMES_ZH: [string, string, boolean][] = [
   ["fullmetal alchemist", "钢之炼金术师", false], ["kamen rider", "假面骑士", false], ["digimon", "数码宝贝", false],
   ["yu-gi-oh", "游戏王", false], ["one punch", "一拳超人", false], ["katekyo", "家庭教师REBORN", false],
   ["lupin", "鲁邦三世", false], ["seven deadly sins", "七大罪", false],
+  ["solo leveling", "我独自升级", false], ["saint seiya", "圣斗士星矢", false], ["record of ragnarok", "终末的女武神", false],
+  ["fairy tail", "妖精的尾巴", false], ["black clover", "黑色五叶草", false],
   ["kingdom", "王者天下", true], ["others", "其他", true], ["other", "其他", true],
 ];
 function seriesLabel(name: string, lang: LangCode): string {
@@ -2822,6 +2824,11 @@ jojo的奇妙冒险 jojo奇妙冒险 jojo的奇妙冒險 乔乔的奇妙冒险 =
 家庭教师 家庭教師 家教 = katekyo hitman reborn | reborn
 鲁邦三世 魯邦三世 鲁邦 = lupin the 3rd | lupin
 七大罪 = the seven deadly sins | seven deadly sins
+我独自升级 我獨自升級 = solo leveling
+圣斗士星矢 聖鬥士星矢 圣斗士 聖鬥士 = saint seiya
+终末的女武神 終末的女武神 = record of ragnarok
+妖精的尾巴 魔导少年 魔導少年 = fairy tail
+黑色五叶草 黑色五葉草 黑色四叶草 = black clover
 
 # ── Most popular characters (the rest is in /search-zh.txt) ──
 悟空 = goku
