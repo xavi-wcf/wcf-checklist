@@ -9,30 +9,24 @@ import SagasAdmin from "./sagas/SagasAdmin";
 const CHANGELOG: { id: number; date: string; entries: ChangelogText }[] = [
   {
     id: 19,
-    date: "2026-12-23",
-    entries: {
-      en: [
-        "🎨 New series in Resin: Solo Leveling, Saint Seiya, Record of Ragnarok, Fairy Tail and Black Clover",
-      ],
-      es: [
-        "🎨 Nuevas series en Resinas: Solo Leveling, Saint Seiya, Record of Ragnarok, Fairy Tail y Black Clover",
-      ],
-      fr: [
-        "🎨 Nouvelles séries dans Résines : Solo Leveling, Saint Seiya, Record of Ragnarok, Fairy Tail et Black Clover",
-      ],
-      ja: [
-        "🎨 レジンに新シリーズを追加：俺だけレベルアップな件（Solo Leveling）、聖闘士星矢、終末のワルキューレ、FAIRY TAIL、ブラッククローバー",
-      ],
-      zh: [
-        "🎨 树脂新增系列：我独自升级（Solo Leveling）、圣斗士星矢、终末的女武神、妖精的尾巴、黑色五叶草",
-      ],
-      th: [
-        "🎨 ซีรีส์ใหม่ในหมวดเรซิน: Solo Leveling, Saint Seiya, Record of Ragnarok, Fairy Tail และ Black Clover",
-      ],
-      vi: [
-        "🎨 Series mới trong mục Nhựa: Solo Leveling, Saint Seiya, Record of Ragnarok, Fairy Tail và Black Clover",
-      ],
-    },
+    date: "2026-12-24",
+    entries: [
+      "🎉 15 WCF added to Solo Leveling (Resin):",
+      "　　Yz studio → 10",
+      "　　Toy studio → 5",
+      "🎉 22 WCF added to Saint Seiya (Resin):",
+      "　　Yz studio → 22",
+      "🎉 25 WCF added to Record of Ragnarok (Resin):",
+      "　　Yz studio → 25",
+      "🎉 4 WCF added to Fairy Tail (Resin):",
+      "　　Yz studio → 4",
+      "🎉 4 WCF added to Black Clover (Resin):",
+      "　　Yz studio → 4",
+      "🎉 55 WCF added to One Piece (Resin):",
+      "　　DK studio → 55",
+      "🎉 12 WCF added to Others (Resin):",
+      "　　Toy studio → 12",
+    ]
   },
   {
     id: 18,
